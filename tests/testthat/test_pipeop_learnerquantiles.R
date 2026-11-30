@@ -24,10 +24,11 @@ registerS3method("unmarshal_model", "regr.debug_model_marshaled", unmarshal_mode
 
 
 test_that("PipeOpLearnerQuantiles - basic properties", {
-  lrn = mlr_learners$get("regr.featureless")
-  po = PipeOpLearnerQuantiles$new(lrn)
+  learner = lrn("regr.featureless")
+  learner$param_set$set_values(robust = NULL)  # workaround for default/value difference, see mlr3#1649.
+  po = PipeOpLearnerQuantiles$new(learner)
 
-  expect_pipeop(po$clone(), check_ps_default_values = FALSE)
+  expect_pipeop(po)
   expect_data_table(po$input, nrows = 1)
   expect_data_table(po$output, nrows = 1)
 
@@ -46,8 +47,6 @@ test_that("PipeOpLearnerQuantiles - basic properties", {
 
   expect_equal(prds$output$response, prds$output$quantiles[, "q0.5"])
   expect_error(PipeOpLearnerQuantiles$new(), "learner")
-
-  expect_pipeop(po("learner_quantiles", lrn("regr.featureless")))
 })
 
 test_that("PipeOpLearnerQuantiles - param set and values", {
