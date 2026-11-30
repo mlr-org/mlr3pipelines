@@ -8,6 +8,7 @@
 * Fix: Deep-cloning a `GraphLearner` now also clones `R6` objects in its saved hyperparameter values (`$state$param_vals`).
 * Tests in `inst/testthat` no longer override `expect_equal`.
 * Fix: `PipeOpLearnerCV` with `resampling.predict_method = "cv_ensemble"` now has a `NULL` `$state$log` member instead of `$state$train_log`, and its `$state` no longer contains `predict_log` and `predict_time`, matching the member names of a trained `Learner`'s `$state` (#298).
+* Fix: `PipeOpLearnerCV` no longer adds the measure weights and `extra` data of the `Learner`'s predictions as features to its output `Task` (#1010, thanks to @chenyangsu).
 * Fix: `PipeOpEncodeImpact`, `PipeOpEncodeLmer`, and `PipeOpVtreat` now always give an informative error during training for `TaskSupervised` `Task`s that inherit from neither `TaskRegr` nor `TaskClassif` (e.g. `TaskSurv` from `mlr3proba`), even if no columns are affected, instead of silently producing wrong encodings or failing obscurely (#913).
 * feat: `PipeOpEncodePLTree` now also accepts the names of `Task` classes derived from `TaskRegr` / `TaskClassif` that are registered by extension packages (e.g. `"TaskRegrST"`) as `task_type` (#913).
 * Fix: `PipeOpSubsample` with `stratify = TRUE` now gives a single, informative error message for `Task`s that do not inherit from `TaskClassif` (#913).
