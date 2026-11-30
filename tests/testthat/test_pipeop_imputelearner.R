@@ -159,9 +159,12 @@ test_that("PipeOpImputeLearner - model active binding to state", {
   expect_equal(names(models), names(po$learner_model))
   expect_true(all(pmap_lgl(list(map(models, .f = "model"), map(po$learner_model, .f = "model")), .f = all.equal)))
 
-  # deprecated learner_models still works, but warns
-  expect_warning({learner_models = po$learner_models}, "deprecated")
+  # deprecated learner_models still works, but warns (setup.R disables deprecation warnings)
+  oldopts = options(mlr3.warn_deprecated = TRUE)
+  on.exit(options(oldopts), add = TRUE)
+  expect_warning({learner_models = po$learner_models}, class = "Mlr3WarningDeprecated")
   expect_equal(map(learner_models, .f = "model"), map(po$learner_model, .f = "model"))
+  expect_error({po$learner_models = list()}, "read-only")
 })
 
 test_that("PipeOpImputeLearner - learner_model omits features imputed by sampling, handles Multiplicity", {
