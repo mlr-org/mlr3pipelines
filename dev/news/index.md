@@ -34,6 +34,10 @@
   longer contains `predict_log` and `predict_time`, matching the member
   names of a trained `Learner`’s `$state`
   ([\#298](https://github.com/mlr-org/mlr3pipelines/issues/298)).
+- Fix: `PipeOpLearnerCV` no longer adds the measure weights and `extra`
+  data of the `Learner`’s predictions as features to its output `Task`
+  ([\#1010](https://github.com/mlr-org/mlr3pipelines/issues/1010),
+  thanks to [@chenyangsu](https://github.com/chenyangsu)).
 - Fix: `PipeOpEncodeImpact`, `PipeOpEncodeLmer`, and `PipeOpVtreat` now
   always give an informative error during training for `TaskSupervised`
   `Task`s that inherit from neither `TaskRegr` nor `TaskClassif`

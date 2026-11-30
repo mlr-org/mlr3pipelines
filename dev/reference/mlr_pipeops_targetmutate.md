@@ -218,8 +218,8 @@ po$predict(list(task))
 #>     assert_list(inputs, len = 1L, types = "Prediction")
 #>     list(private$.invert(inputs[[1L]], predict_phase_state))
 #> }
-#> <bytecode: 0x56caadc61b70>
-#> <environment: 0x56caaf4bb878>
+#> <bytecode: 0x5bd26ab686d0>
+#> <environment: 0x5bd26abc6908>
 #> 
 #> $output
 #> 
