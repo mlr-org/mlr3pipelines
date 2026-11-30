@@ -123,6 +123,8 @@
 #'   A set of tags associated with the `PipeOp`. Tags describe a PipeOp's purpose.
 #'   Can be used to filter [`as.data.table(mlr_pipeops)`][mlr_pipeops].
 #'   `PipeOp` tags are inherited and child classes can introduce additional tags.
+#'   The `"learner"` tag marks `PipeOp`s that wrap a [`Learner`][mlr3::Learner] to model the target
+#'   and expose it through a `$learner_model` field; only these are considered by [`GraphLearner`]`$base_learner()`.
 #' * `hash` :: `character(1)` \cr
 #'   Checksum calculated on the `PipeOp`, depending on the `PipeOp`'s `class` and the slots `$id` and `$param_set$values`. If a
 #'   `PipeOp`'s functionality may change depending on more than these values, it should inherit the `$hash` active
@@ -590,19 +592,19 @@ check_types = function(self, data, direction, operation) {
       msg = tryCatch({
         data_element = autoconverter$fun(data_element)
         ""
-      }, error = function(e) sprintf("\nConversion from given data to %s produced message:\n%s.", typereq, e$message))
+      }, error = function(e) sprintf("\nConversion from given data to %s produced message:\n%s", typereq, e$message))
     }
 
     if (inherits(data_element, typereq)) {
       return(data_element)
     } else {
-      stop(sprintf(
+      stopf(
         "Type mismatch for %s: Must inherit from class '%s', but has class(es) %s. %s",
         varname,
         typereq,
         str_collapse(class(data_element), quote = "'"),
-        msg
-      ), call. = FALSE)
+        msg,
+        call. = FALSE)
     }
   }
 

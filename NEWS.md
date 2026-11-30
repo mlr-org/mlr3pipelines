@@ -10,6 +10,7 @@
 * Tests in `inst/testthat` no longer override `expect_equal`.
 * feat: `GraphLearner` now has the fields that its `PipeOp`s make available for export as its own fields. `PipeOpLearner` makes available the fields that the class of its `Learner` adds to those of every `Learner`, e.g. `$quantiles` and `$quantile_response` of a `LearnerRegr`, or `$loss` and `$optimizer` of an `mlr3torch` `LearnerTorch`, except for fields that hold results of training or wrapped objects, see section "Exported Fields" in `?PipeOpLearner`. `PipeOpLearnerQuantiles` makes `$quantiles` and `$quantile_response` available, which map to its `q_vals` and `q_response` hyperparameters. Setting such a field sets it in all relevant `PipeOp`s. `PipeOp`s make fields available for export by overloading private methods, see section "Exportable Fields" in `?PipeOp`. BREAKING CHANGE: Classes inheriting from `GraphLearner` must now be created with `R6Class(..., lock_objects = FALSE)`, otherwise construction throws an error (#1044).
 * Fix: `PipeOpLearnerCV` with `resampling.predict_method = "cv_ensemble"` now has a `NULL` `$state$log` member instead of `$state$train_log`, and its `$state` no longer contains `predict_log` and `predict_time`, matching the member names of a trained `Learner`'s `$state` (#298).
+* Fix: `PipeOpLearnerCV` no longer adds the measure weights and `extra` data of the `Learner`'s predictions as features to its output `Task` (#1010, thanks to @chenyangsu).
 * Fix: `PipeOpEncodeImpact`, `PipeOpEncodeLmer`, and `PipeOpVtreat` now always give an informative error during training for `TaskSupervised` `Task`s that inherit from neither `TaskRegr` nor `TaskClassif` (e.g. `TaskSurv` from `mlr3proba`), even if no columns are affected, instead of silently producing wrong encodings or failing obscurely (#913).
 * feat: `PipeOpEncodePLTree` now also accepts the names of `Task` classes derived from `TaskRegr` / `TaskClassif` that are registered by extension packages (e.g. `"TaskRegrST"`) as `task_type` (#913).
 * Fix: `PipeOpSubsample` with `stratify = TRUE` now gives a single, informative error message for `Task`s that do not inherit from `TaskClassif` (#913).
@@ -24,6 +25,9 @@
 * Fix: `PipeOpTargetTrafoScaleRange` no longer drops the standard error (`se`) when inverting predictions, and instead rescales it to the original target scale.
 * Fix: `selector_cardinality_greater_than()` and `selector_missing()` no longer return the target column, which made `PipeOp`s using them as `affect_columns` fail (#1050).
 * Fix: `PipeOpTargetInvert` now keeps the observation weights of the incoming prediction.
+* `GraphLearner$base_learner()` now only considers `PipeOp`s tagged `"learner"` as base learners, so `PipeOp`s that wrap a `Learner` for preprocessing, such as `PipeOpImputeLearner`, are never base learners (#1054).
+* `PipeOpImputeLearner` now has a `$learner_model` field, consistent with other `PipeOp`s wrapping a `Learner`. The `$learner_models` field is deprecated and will be removed in the future (#1054).
+* `PipeOpLearnerPICVPlus` and `PipeOpLearnerQuantiles` now return a `Multiplicity` of `Learner`s from `$learner_model` after training, instead of a plain `list`, so `GraphLearner$base_learner()` now gives an informative error for these `PipeOp`s instead of failing cryptically (#1054).
 
 # mlr3pipelines 0.12.0
 

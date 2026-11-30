@@ -122,7 +122,15 @@
 #' * `base_learner(recursive = Inf, return_po = FALSE, return_all = FALSE, resolve_branching = TRUE)`\cr
 #'   (`numeric(1)`, `logical(1)`, `logical(1)`, `character(1)`) -> `Learner` | [`PipeOp`] | `list` of `Learner` | `list` of [`PipeOp`]\cr
 #'   Return the base learner of the `GraphLearner`. If `recursive` is 0, the `GraphLearner` itself is returned.
-#'   Otherwise, the [`Graph`] is traversed backwards to find the first `PipeOp` containing a `$learner_model` field.
+#'   Otherwise, the [`Graph`] is traversed backwards from its output to find the first `PipeOp`
+#'   that is tagged `"learner"` and has a non-`NULL` `$learner_model` field,
+#'   which is how a `PipeOp` exposes the [`Learner`][mlr3::Learner] it wraps.
+#'   This field contains the wrapped `Learner`, holding the trained model if the `PipeOp` is trained,
+#'   or a [`Multiplicity`] of such `Learner`s if the `PipeOp` holds multiple models.
+#'   The latter is the case if the `PipeOp` was trained on a [`Multiplicity`], or if it fits multiple models by design,
+#'   such as [`PipeOpLearnerPICVPlus`] (one model per fold) or [`PipeOpLearnerQuantiles`] (one model per quantile).
+#'   `PipeOp`s that wrap a `Learner` for preprocessing, such as [`PipeOpImputeLearner`],
+#'   also have a `$learner_model` field but are not tagged `"learner"` and are therefore never base learners.
 #'   If `recursive` is 1, that `$learner_model` (or containing `PipeOp`, if `return_po` is `TRUE`) is returned.
 #'   If `recursive` is greater than 1, the discovered base learner's `base_learner()` method is called with `recursive - 1`.
 #'   `recursive` must be set to 1 if `return_po` is TRUE, and must be set to at most 1 if `return_all` is `TRUE`.\cr
@@ -131,7 +139,10 @@
 #'   If `return_all` is `TRUE`, a `list` of `Learner`s or `PipeOp`s is returned.
 #'   If `return_po` is `FALSE`, this list may contain [`Multiplicity`] objects, which are not unwrapped.
 #'   If `return_all` is `FALSE` and there are multiple possible base learners, an error is thrown.
-#'   This may also happen if only a single [`PipeOpLearner`] is present that was trained with a [`Multiplicity`].\cr
+#'   This may also happen if only a single `PipeOp` is present
+#'   whose `$learner_model` is a [`Multiplicity`] of more than one `Learner`,
+#'   e.g. a [`PipeOpLearner`] trained with a [`Multiplicity`],
+#'   or a trained [`PipeOpLearnerPICVPlus`] or [`PipeOpLearnerQuantiles`].\cr
 #'   If `resolve_branching` is `TRUE`, and when a [`PipeOpUnbranch`] is encountered, the
 #'   corresponding [`PipeOpBranch`] is searched, and its hyperparameter configuration is used to select the base learner.
 #'   There may be multiple corresponding [`PipeOpBranch`]s, which are all considered.
@@ -164,8 +175,10 @@
 #' * `selected_features()`\cr
 #'   () -> `character`\cr
 #'   The `$selected_features()` returned by the base learner, if it has the `"selected_features` property.
-#'   If the base learner does not have the `"selected_features"` property and `impute_selected_features` is `TRUE`,
-#'   all features seen by the base learners are returned.
+#'   If there are multiple base learners, because there are multiple base learner `PipeOp`s or because a base learner
+#'   `PipeOp` holds a [`Multiplicity`] of `Learner`s, the union of their selected features is returned.
+#'   If a base learner does not have the `"selected_features"` property and `impute_selected_features` is `TRUE`,
+#'   all features seen by that base learner are returned instead.
 #'   Throws an error otherwise.
 #' * `oob_error()`\cr
 #'   () -> `numeric(1)`\cr
@@ -313,10 +326,7 @@ GraphLearner = R6Class("GraphLearner", inherit = Learner,
       if (return_all && recursive > 1) stop("recursive must be <= 1 if return_all is TRUE")
 
       # this corresponds to base_learner(recursive = 1, return_po = TRUE, return_all = TRUE)
-      result = graph_find_backward(self$graph_model,
-        function(po) !is.null(get0("learner_model", po, ifnotfound = NULL)),
-        resolve_branching = resolve_branching
-      )
+      result = graph_find_backward(self$graph_model, is_base_learner_pipeop, resolve_branching = resolve_branching)
 
       if (!return_all) {
         if (length(result) < 1) stopf("No base learner found in Graph %s.", self$id)
@@ -874,10 +884,7 @@ infer_task_type = function(graph) {
   }
   if (length(task_type) != 1L) {
     # We could not infer type from any PipeOp output channels, so we try to infer it from the base learners
-    baselearner_pos = graph_find_backward(graph,
-      function(po) !is.null(get0("learner_model", po, ifnotfound = NULL)),
-      resolve_branching = FALSE
-    )
+    baselearner_pos = graph_find_backward(graph, is_base_learner_pipeop, resolve_branching = FALSE)
     baselearners = map(baselearner_pos, "learner_model")
     task_type = unique(unlist(map(baselearners, function(x) {
       # Currently we should not have Multiplicities here, since Graph gets NULLed explicitly upon construction.
@@ -1005,8 +1012,7 @@ graph_find_backward = function(graph, is_target, resolve_branching = TRUE) {
   # Traverses the Graph backwards from its output and returns, as a list, the first PipeOp on each path for which
   # `is_target(<PipeOp>)` is TRUE, possibly resolving branching.
   # E.g. GraphLearner$base_learner(), where return_all is TRUE, return_po is TRUE, and recursive is 1,
-  # looks for PipeOps with a non-NULL `$learner_model`.
-
+  # looks for PipeOps for which `is_base_learner_pipeop()` is TRUE.
   gm_output = graph$output
   if (nrow(gm_output) != 1) {
     # should never happen, since we checked this in initialize(), but theoretically the user could have changed the graph by-reference
@@ -1054,4 +1060,11 @@ graph_find_backward = function(graph, is_target, resolve_branching = TRUE) {
   }
 
   unique(search_pipeops(last_pipeop_id))
+}
+
+is_base_learner_pipeop = function(po) {
+  # Base learners are PipeOps tagged "learner" with a non-NULL $learner_model field.
+  # The "learner" tag distinguishes PipeOps that wrap a Learner to model the target from PipeOps that wrap a Learner
+  # for preprocessing, such as PipeOpImputeLearner, which also have a $learner_model field.
+  "learner" %in% po$tags && !is.null(get0("learner_model", po, ifnotfound = NULL))
 }
