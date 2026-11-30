@@ -287,6 +287,11 @@ PipeOpLearnerCV = R6Class("PipeOpLearnerCV",
 
     pred_to_task = function(prds, task) {
       extra_cols = character(0)
+      # We want to drop any 'extra' columns that `as.data.table.Prediction*()` appends,
+      # and for that we need the `Prediction` object here.
+      # Exception: predict_method == "cv_ensemble" handles averaging over models in
+      # `arregate_*_prediction()`, which are only implemented for Regr/Classif, assume
+      # there is no "extra" present, and emit a `data.table` already.
       if (inherits(prds, "Prediction")) {
         extra_cols = names(prds$data$extra)
         prds = as.data.table(prds)
