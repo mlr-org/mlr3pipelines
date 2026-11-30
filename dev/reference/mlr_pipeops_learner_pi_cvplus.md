@@ -110,12 +110,15 @@ as well as:
   being wrapped. Read-only.
 
 - `learner_model` ::
-  [`Learner`](https://mlr3.mlr-org.com/reference/Learner.html) or
-  `list`  
-  If the `PipeOpLearnerPICVPlus` has been trained, this is a `list`
-  containing the
-  [`Learner`](https://mlr3.mlr-org.com/reference/Learner.html)s of the
-  cross validation models. Otherwise, this contains the
+  [`Learner`](https://mlr3.mlr-org.com/reference/Learner.html) \|
+  [`Multiplicity`](https://mlr3pipelines.mlr-org.com/dev/reference/Multiplicity.md)
+  of [`Learner`](https://mlr3.mlr-org.com/reference/Learner.html)  
+  If trained, this is a
+  [`Multiplicity`](https://mlr3pipelines.mlr-org.com/dev/reference/Multiplicity.md)
+  containing one
+  [`Learner`](https://mlr3.mlr-org.com/reference/Learner.html) per cross
+  validation fold, each holding the model trained on that fold. Before
+  training, this is the
   [`Learner`](https://mlr3.mlr-org.com/reference/Learner.html) that is
   being wrapped. Read-only.
 

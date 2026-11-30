@@ -108,9 +108,25 @@ as well as:
   [`Learner`](https://mlr3.mlr-org.com/reference/Learner.html) that is
   being wrapped. Read-only.
 
+- `learner_model` ::
+  [`Learner`](https://mlr3.mlr-org.com/reference/Learner.html) \|
+  [`Multiplicity`](https://mlr3pipelines.mlr-org.com/dev/reference/Multiplicity.md)
+  of [`Learner`](https://mlr3.mlr-org.com/reference/Learner.html)  
+  If trained, this is a
+  [`Multiplicity`](https://mlr3pipelines.mlr-org.com/dev/reference/Multiplicity.md)
+  of [`Learner`](https://mlr3.mlr-org.com/reference/Learner.html)s,
+  named by the features for which a `Learner` was fitted, each holding
+  the model used to impute that feature. Features that were entirely
+  `NA` during training are imputed by sampling and are therefore not
+  included. Otherwise, this is the
+  [`Learner`](https://mlr3.mlr-org.com/reference/Learner.html) that is
+  being wrapped. Read-only.
+
 - `learner_models` :: `list` of
   [`Learner`](https://mlr3.mlr-org.com/reference/Learner.html) \|
   `NULL`  
+  Deprecated and will be removed in the future, use `$learner_model`
+  instead.  
   [`Learner`](https://mlr3.mlr-org.com/reference/Learner.html) that is
   being wrapped. This list is named by features for which a `Learner`
   was fitted, and contains the same `Learner`, but with different
@@ -287,7 +303,7 @@ po$state$model$mass
 #> 
 #> $train_time
 #> elapsed 
-#>   0.004 
+#>   0.002 
 #> 
 #> $task_hash
 #> [1] "2ac44a951f63767e"

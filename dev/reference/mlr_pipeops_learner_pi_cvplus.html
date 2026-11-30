@@ -135,9 +135,10 @@ Quantile to use for the cross validation plus prediction intervals. Initialized 
 
 <p>Fields inherited from <code><a href="PipeOp.html">PipeOp</a></code>, as well as:</p><ul><li><p><code>learner</code> :: <code><a href="https://mlr3.mlr-org.com/reference/Learner.html" class="external-link">Learner</a></code><br><code><a href="https://mlr3.mlr-org.com/reference/Learner.html" class="external-link">Learner</a></code> that is being wrapped.
 Read-only.</p></li>
-<li><p><code>learner_model</code> :: <code><a href="https://mlr3.mlr-org.com/reference/Learner.html" class="external-link">Learner</a></code> or <code>list</code><br>
-If the <code>PipeOpLearnerPICVPlus</code> has been trained, this is a <code>list</code> containing the <code><a href="https://mlr3.mlr-org.com/reference/Learner.html" class="external-link">Learner</a></code>s of the cross validation models.
-Otherwise, this contains the <code><a href="https://mlr3.mlr-org.com/reference/Learner.html" class="external-link">Learner</a></code> that is being wrapped.
+<li><p><code>learner_model</code> :: <code><a href="https://mlr3.mlr-org.com/reference/Learner.html" class="external-link">Learner</a></code> | <code><a href="Multiplicity.html">Multiplicity</a></code> of <code><a href="https://mlr3.mlr-org.com/reference/Learner.html" class="external-link">Learner</a></code><br>
+If trained, this is a <code><a href="Multiplicity.html">Multiplicity</a></code> containing one <code><a href="https://mlr3.mlr-org.com/reference/Learner.html" class="external-link">Learner</a></code> per cross validation fold,
+each holding the model trained on that fold.
+Before training, this is the <code><a href="https://mlr3.mlr-org.com/reference/Learner.html" class="external-link">Learner</a></code> that is being wrapped.
 Read-only.</p></li>
 <li><p><code>predict_type</code> :: <code>character(1)</code><br>
 Predict type of the <code>PipeOpLearnerPICVPlus</code>, which is always <code>"quantiles"</code>.

@@ -190,7 +190,15 @@ Unmarshal the model.</p></li>
 <li><p><code>base_learner(recursive = Inf, return_po = FALSE, return_all = FALSE, resolve_branching = TRUE)</code><br>
 (<code>numeric(1)</code>, <code>logical(1)</code>, <code>logical(1)</code>, <code>character(1)</code>) -&gt; <code>Learner</code> | <code><a href="PipeOp.html">PipeOp</a></code> | <code>list</code> of <code>Learner</code> | <code>list</code> of <code><a href="PipeOp.html">PipeOp</a></code><br>
 Return the base learner of the <code>GraphLearner</code>. If <code>recursive</code> is 0, the <code>GraphLearner</code> itself is returned.
-Otherwise, the <code><a href="Graph.html">Graph</a></code> is traversed backwards to find the first <code>PipeOp</code> containing a <code>$learner_model</code> field.
+Otherwise, the <code><a href="Graph.html">Graph</a></code> is traversed backwards from its output to find the first <code>PipeOp</code>
+that is tagged <code>"learner"</code> and has a non-<code>NULL</code> <code>$learner_model</code> field,
+which is how a <code>PipeOp</code> exposes the <code><a href="https://mlr3.mlr-org.com/reference/Learner.html" class="external-link">Learner</a></code> it wraps.
+This field contains the wrapped <code>Learner</code>, holding the trained model if the <code>PipeOp</code> is trained,
+or a <code><a href="Multiplicity.html">Multiplicity</a></code> of such <code>Learner</code>s if the <code>PipeOp</code> holds multiple models.
+The latter is the case if the <code>PipeOp</code> was trained on a <code><a href="Multiplicity.html">Multiplicity</a></code>, or if it fits multiple models by design,
+such as <code><a href="mlr_pipeops_learner_pi_cvplus.html">PipeOpLearnerPICVPlus</a></code> (one model per fold) or <code><a href="mlr_pipeops_learner_quantiles.html">PipeOpLearnerQuantiles</a></code> (one model per quantile).
+<code>PipeOp</code>s that wrap a <code>Learner</code> for preprocessing, such as <code><a href="mlr_pipeops_imputelearner.html">PipeOpImputeLearner</a></code>,
+also have a <code>$learner_model</code> field but are not tagged <code>"learner"</code> and are therefore never base learners.
 If <code>recursive</code> is 1, that <code>$learner_model</code> (or containing <code>PipeOp</code>, if <code>return_po</code> is <code>TRUE</code>) is returned.
 If <code>recursive</code> is greater than 1, the discovered base learner's <code>base_learner()</code> method is called with <code>recursive - 1</code>.
 <code>recursive</code> must be set to 1 if <code>return_po</code> is TRUE, and must be set to at most 1 if <code>return_all</code> is <code>TRUE</code>.<br>
@@ -199,7 +207,10 @@ This will typically be a <code><a href="mlr_pipeops_learner.html">PipeOpLearner<
 If <code>return_all</code> is <code>TRUE</code>, a <code>list</code> of <code>Learner</code>s or <code>PipeOp</code>s is returned.
 If <code>return_po</code> is <code>FALSE</code>, this list may contain <code><a href="Multiplicity.html">Multiplicity</a></code> objects, which are not unwrapped.
 If <code>return_all</code> is <code>FALSE</code> and there are multiple possible base learners, an error is thrown.
-This may also happen if only a single <code><a href="mlr_pipeops_learner.html">PipeOpLearner</a></code> is present that was trained with a <code><a href="Multiplicity.html">Multiplicity</a></code>.<br>
+This may also happen if only a single <code>PipeOp</code> is present
+whose <code>$learner_model</code> is a <code><a href="Multiplicity.html">Multiplicity</a></code> of more than one <code>Learner</code>,
+e.g. a <code><a href="mlr_pipeops_learner.html">PipeOpLearner</a></code> trained with a <code><a href="Multiplicity.html">Multiplicity</a></code>,
+or a trained <code><a href="mlr_pipeops_learner_pi_cvplus.html">PipeOpLearnerPICVPlus</a></code> or <code><a href="mlr_pipeops_learner_quantiles.html">PipeOpLearnerQuantiles</a></code>.<br>
 If <code>resolve_branching</code> is <code>TRUE</code>, and when a <code><a href="mlr_pipeops_unbranch.html">PipeOpUnbranch</a></code> is encountered, the
 corresponding <code><a href="mlr_pipeops_branch.html">PipeOpBranch</a></code> is searched, and its hyperparameter configuration is used to select the base learner.
 There may be multiple corresponding <code><a href="mlr_pipeops_branch.html">PipeOpBranch</a></code>s, which are all considered.
@@ -228,8 +239,10 @@ Throws an error otherwise.</p></li>
 <li><p><code>selected_features()</code><br>
 () -&gt; <code>character</code><br>
 The <code>$selected_features()</code> returned by the base learner, if it has the <code>"selected_features</code> property.
-If the base learner does not have the <code>"selected_features"</code> property and <code>impute_selected_features</code> is <code>TRUE</code>,
-all features seen by the base learners are returned.
+If there are multiple base learners, because there are multiple base learner <code>PipeOp</code>s or because a base learner
+<code>PipeOp</code> holds a <code><a href="Multiplicity.html">Multiplicity</a></code> of <code>Learner</code>s, the union of their selected features is returned.
+If a base learner does not have the <code>"selected_features"</code> property and <code>impute_selected_features</code> is <code>TRUE</code>,
+all features seen by that base learner are returned instead.
 Throws an error otherwise.</p></li>
 <li><p><code>oob_error()</code><br>
 () -&gt; <code>numeric(1)</code><br>

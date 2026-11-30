@@ -77,6 +77,12 @@
 <li>Fix: <code>PipeOpTargetTrafoScaleRange</code> no longer drops the standard error (<code>se</code>) when inverting predictions, and instead rescales it to the original target scale.</li>
 <li>Fix: <code><a href="../reference/Selector.html">selector_cardinality_greater_than()</a></code> and <code><a href="../reference/Selector.html">selector_missing()</a></code> no longer return the target column, which made <code>PipeOp</code>s using them as <code>affect_columns</code> fail (<a href="https://github.com/mlr-org/mlr3pipelines/issues/1050" class="external-link">#1050</a>).</li>
 <li>Fix: <code>PipeOpTargetInvert</code> now keeps the observation weights of the incoming prediction.</li>
+<li>
+<code>GraphLearner$base_learner()</code> now only considers <code>PipeOp</code>s tagged <code>"learner"</code> as base learners, so <code>PipeOp</code>s that wrap a <code>Learner</code> for preprocessing, such as <code>PipeOpImputeLearner</code>, are never base learners (<a href="https://github.com/mlr-org/mlr3pipelines/issues/1054" class="external-link">#1054</a>).</li>
+<li>
+<code>PipeOpImputeLearner</code> now has a <code>$learner_model</code> field, consistent with other <code>PipeOp</code>s wrapping a <code>Learner</code>. The <code>$learner_models</code> field is deprecated and will be removed in the future (<a href="https://github.com/mlr-org/mlr3pipelines/issues/1054" class="external-link">#1054</a>).</li>
+<li>
+<code>PipeOpLearnerPICVPlus</code> and <code>PipeOpLearnerQuantiles</code> now return a <code>Multiplicity</code> of <code>Learner</code>s from <code>$learner_model</code> after training, instead of a plain <code>list</code>, so <code>GraphLearner$base_learner()</code> now gives an informative error for these <code>PipeOp</code>s instead of failing cryptically (<a href="https://github.com/mlr-org/mlr3pipelines/issues/1054" class="external-link">#1054</a>).</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.12.0" id="mlr3pipelines-0120">mlr3pipelines 0.12.0<a class="anchor" aria-label="anchor" href="#mlr3pipelines-0120"></a></h2><p class="text-muted">CRAN release: 2026-09-05</p>

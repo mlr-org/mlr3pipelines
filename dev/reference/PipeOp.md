@@ -235,7 +235,11 @@ to return the same identical-by-reference objects to multiple outputs.
   purpose. Can be used to filter
   [`as.data.table(mlr_pipeops)`](https://mlr3pipelines.mlr-org.com/dev/reference/mlr_pipeops.md).
   `PipeOp` tags are inherited and child classes can introduce additional
-  tags.
+  tags. The `"learner"` tag marks `PipeOp`s that wrap a
+  [`Learner`](https://mlr3.mlr-org.com/reference/Learner.html) to model
+  the target and expose it through a `$learner_model` field; only these
+  are considered by
+  [`GraphLearner`](https://mlr3pipelines.mlr-org.com/dev/reference/mlr_learners_graph.md)`$base_learner()`.
 
 - `hash` :: `character(1)`  
   Checksum calculated on the `PipeOp`, depending on the `PipeOp`'s

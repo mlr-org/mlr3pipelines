@@ -101,6 +101,20 @@
   ([\#1050](https://github.com/mlr-org/mlr3pipelines/issues/1050)).
 - Fix: `PipeOpTargetInvert` now keeps the observation weights of the
   incoming prediction.
+- `GraphLearner$base_learner()` now only considers `PipeOp`s tagged
+  `"learner"` as base learners, so `PipeOp`s that wrap a `Learner` for
+  preprocessing, such as `PipeOpImputeLearner`, are never base learners
+  ([\#1054](https://github.com/mlr-org/mlr3pipelines/issues/1054)).
+- `PipeOpImputeLearner` now has a `$learner_model` field, consistent
+  with other `PipeOp`s wrapping a `Learner`. The `$learner_models` field
+  is deprecated and will be removed in the future
+  ([\#1054](https://github.com/mlr-org/mlr3pipelines/issues/1054)).
+- `PipeOpLearnerPICVPlus` and `PipeOpLearnerQuantiles` now return a
+  `Multiplicity` of `Learner`s from `$learner_model` after training,
+  instead of a plain `list`, so `GraphLearner$base_learner()` now gives
+  an informative error for these `PipeOp`s instead of failing
+  cryptically
+  ([\#1054](https://github.com/mlr-org/mlr3pipelines/issues/1054)).
 
 ## mlr3pipelines 0.12.0
 

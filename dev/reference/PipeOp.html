@@ -216,7 +216,9 @@ Indicate whether the <code>PipeOp</code> was already trained and can therefore b
 <li><p><code>tags</code> ::<code>character</code><br>
 A set of tags associated with the <code>PipeOp</code>. Tags describe a PipeOp's purpose.
 Can be used to filter <code><a href="mlr_pipeops.html">as.data.table(mlr_pipeops)</a></code>.
-<code>PipeOp</code> tags are inherited and child classes can introduce additional tags.</p></li>
+<code>PipeOp</code> tags are inherited and child classes can introduce additional tags.
+The <code>"learner"</code> tag marks <code>PipeOp</code>s that wrap a <code><a href="https://mlr3.mlr-org.com/reference/Learner.html" class="external-link">Learner</a></code> to model the target
+and expose it through a <code>$learner_model</code> field; only these are considered by <code><a href="mlr_learners_graph.html">GraphLearner</a></code><code>$base_learner()</code>.</p></li>
 <li><p><code>hash</code> :: <code>character(1)</code> <br>
 Checksum calculated on the <code>PipeOp</code>, depending on the <code>PipeOp</code>'s <code>class</code> and the slots <code>$id</code> and <code>$param_set$values</code>. If a
 <code>PipeOp</code>'s functionality may change depending on more than these values, it should inherit the <code>$hash</code> active

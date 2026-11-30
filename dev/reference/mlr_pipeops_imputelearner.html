@@ -138,7 +138,14 @@ where <code>context_columns</code> is chosen well (or there is only one column w
 
 
 <p>Fields inherited from <code><a href="PipeOpTaskPreproc.html">PipeOpTaskPreproc</a></code>/<code><a href="PipeOp.html">PipeOp</a></code>, as well as:</p><ul><li><p><code>learner</code> :: <code><a href="https://mlr3.mlr-org.com/reference/Learner.html" class="external-link">Learner</a></code><br><code><a href="https://mlr3.mlr-org.com/reference/Learner.html" class="external-link">Learner</a></code> that is being wrapped. Read-only.</p></li>
-<li><p><code>learner_models</code> :: <code>list</code> of <code><a href="https://mlr3.mlr-org.com/reference/Learner.html" class="external-link">Learner</a></code> | <code>NULL</code><br><code><a href="https://mlr3.mlr-org.com/reference/Learner.html" class="external-link">Learner</a></code> that is being wrapped. This list is named by features for which a <code>Learner</code> was fitted, and
+<li><p><code>learner_model</code> :: <code><a href="https://mlr3.mlr-org.com/reference/Learner.html" class="external-link">Learner</a></code> | <code><a href="Multiplicity.html">Multiplicity</a></code> of <code><a href="https://mlr3.mlr-org.com/reference/Learner.html" class="external-link">Learner</a></code><br>
+If trained, this is a <code><a href="Multiplicity.html">Multiplicity</a></code> of <code><a href="https://mlr3.mlr-org.com/reference/Learner.html" class="external-link">Learner</a></code>s, named by the features for which a <code>Learner</code>
+was fitted, each holding the model used to impute that feature.
+Features that were entirely <code>NA</code> during training are imputed by sampling and are therefore not included.
+Otherwise, this is the <code><a href="https://mlr3.mlr-org.com/reference/Learner.html" class="external-link">Learner</a></code> that is being wrapped.
+Read-only.</p></li>
+<li><p><code>learner_models</code> :: <code>list</code> of <code><a href="https://mlr3.mlr-org.com/reference/Learner.html" class="external-link">Learner</a></code> | <code>NULL</code><br>
+Deprecated and will be removed in the future, use <code>$learner_model</code> instead.<br><code><a href="https://mlr3.mlr-org.com/reference/Learner.html" class="external-link">Learner</a></code> that is being wrapped. This list is named by features for which a <code>Learner</code> was fitted, and
 contains the same <code>Learner</code>, but with different respective models for each feature. If this <code>PipeOp</code> is not trained,
 this is an empty <code>list</code>. For features that were entirely <code>NA</code> during training, the <code>list</code> contains <code>NULL</code> elements.</p></li>
 </ul></div>
@@ -310,7 +317,7 @@ this is an empty <code>list</code>. For features that were entirely <code>NA</co
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $train_time</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> elapsed </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   0.004 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   0.002 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $task_hash</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "2ac44a951f63767e"</span>

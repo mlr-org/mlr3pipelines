@@ -257,13 +257,30 @@ as:
   Return the base learner of the `GraphLearner`. If `recursive` is 0,
   the `GraphLearner` itself is returned. Otherwise, the
   [`Graph`](https://mlr3pipelines.mlr-org.com/dev/reference/Graph.md) is
-  traversed backwards to find the first `PipeOp` containing a
-  `$learner_model` field. If `recursive` is 1, that `$learner_model` (or
-  containing `PipeOp`, if `return_po` is `TRUE`) is returned. If
-  `recursive` is greater than 1, the discovered base learner's
-  `base_learner()` method is called with `recursive - 1`. `recursive`
-  must be set to 1 if `return_po` is TRUE, and must be set to at most 1
-  if `return_all` is `TRUE`.  
+  traversed backwards from its output to find the first `PipeOp` that is
+  tagged `"learner"` and has a non-`NULL` `$learner_model` field, which
+  is how a `PipeOp` exposes the
+  [`Learner`](https://mlr3.mlr-org.com/reference/Learner.html) it wraps.
+  This field contains the wrapped `Learner`, holding the trained model
+  if the `PipeOp` is trained, or a
+  [`Multiplicity`](https://mlr3pipelines.mlr-org.com/dev/reference/Multiplicity.md)
+  of such `Learner`s if the `PipeOp` holds multiple models. The latter
+  is the case if the `PipeOp` was trained on a
+  [`Multiplicity`](https://mlr3pipelines.mlr-org.com/dev/reference/Multiplicity.md),
+  or if it fits multiple models by design, such as
+  [`PipeOpLearnerPICVPlus`](https://mlr3pipelines.mlr-org.com/dev/reference/mlr_pipeops_learner_pi_cvplus.md)
+  (one model per fold) or
+  [`PipeOpLearnerQuantiles`](https://mlr3pipelines.mlr-org.com/dev/reference/mlr_pipeops_learner_quantiles.md)
+  (one model per quantile). `PipeOp`s that wrap a `Learner` for
+  preprocessing, such as
+  [`PipeOpImputeLearner`](https://mlr3pipelines.mlr-org.com/dev/reference/mlr_pipeops_imputelearner.md),
+  also have a `$learner_model` field but are not tagged `"learner"` and
+  are therefore never base learners. If `recursive` is 1, that
+  `$learner_model` (or containing `PipeOp`, if `return_po` is `TRUE`) is
+  returned. If `recursive` is greater than 1, the discovered base
+  learner's `base_learner()` method is called with `recursive - 1`.
+  `recursive` must be set to 1 if `return_po` is TRUE, and must be set
+  to at most 1 if `return_all` is `TRUE`.  
   If `return_po` is `TRUE`, the container-`PipeOp` is returned instead
   of the `Learner`. This will typically be a
   [`PipeOpLearner`](https://mlr3pipelines.mlr-org.com/dev/reference/mlr_pipeops_learner.md)
@@ -274,10 +291,17 @@ as:
   [`Multiplicity`](https://mlr3pipelines.mlr-org.com/dev/reference/Multiplicity.md)
   objects, which are not unwrapped. If `return_all` is `FALSE` and there
   are multiple possible base learners, an error is thrown. This may also
-  happen if only a single
+  happen if only a single `PipeOp` is present whose `$learner_model` is
+  a
+  [`Multiplicity`](https://mlr3pipelines.mlr-org.com/dev/reference/Multiplicity.md)
+  of more than one `Learner`, e.g. a
   [`PipeOpLearner`](https://mlr3pipelines.mlr-org.com/dev/reference/mlr_pipeops_learner.md)
-  is present that was trained with a
-  [`Multiplicity`](https://mlr3pipelines.mlr-org.com/dev/reference/Multiplicity.md).  
+  trained with a
+  [`Multiplicity`](https://mlr3pipelines.mlr-org.com/dev/reference/Multiplicity.md),
+  or a trained
+  [`PipeOpLearnerPICVPlus`](https://mlr3pipelines.mlr-org.com/dev/reference/mlr_pipeops_learner_pi_cvplus.md)
+  or
+  [`PipeOpLearnerQuantiles`](https://mlr3pipelines.mlr-org.com/dev/reference/mlr_pipeops_learner_quantiles.md).  
   If `resolve_branching` is `TRUE`, and when a
   [`PipeOpUnbranch`](https://mlr3pipelines.mlr-org.com/dev/reference/mlr_pipeops_unbranch.md)
   is encountered, the corresponding
@@ -341,10 +365,14 @@ known to not have an impact on the relevant properties.
 - `selected_features()`  
   () -\> `character`  
   The `$selected_features()` returned by the base learner, if it has the
-  `"selected_features` property. If the base learner does not have the
-  `"selected_features"` property and `impute_selected_features` is
-  `TRUE`, all features seen by the base learners are returned. Throws an
-  error otherwise.
+  `"selected_features` property. If there are multiple base learners,
+  because there are multiple base learner `PipeOp`s or because a base
+  learner `PipeOp` holds a
+  [`Multiplicity`](https://mlr3pipelines.mlr-org.com/dev/reference/Multiplicity.md)
+  of `Learner`s, the union of their selected features is returned. If a
+  base learner does not have the `"selected_features"` property and
+  `impute_selected_features` is `TRUE`, all features seen by that base
+  learner are returned instead. Throws an error otherwise.
 
 - `oob_error()`  
   () -\> `numeric(1)`  

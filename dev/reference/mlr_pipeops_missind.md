@@ -79,7 +79,7 @@ are desired. Some edge cases:
 
 ## Fields
 
-Fields inherited from
+Only fields inherited from
 [`PipeOp`](https://mlr3pipelines.mlr-org.com/dev/reference/PipeOp.md).
 
 ## Methods
