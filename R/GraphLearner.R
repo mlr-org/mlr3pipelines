@@ -756,7 +756,10 @@ as_learner.Graph = function(x, clone = FALSE, discard_state = FALSE, ..., id = N
   # It is accepted because resample() calls `as_learner(learner, clone = ..., discard_state = TRUE)`,
   # following the signature of mlr3's as_learner.Learner().
   assert_flag(discard_state)
-  # dispatch on the classes that the base learners request, see Section "Specialized GraphLearners";
+
+  # Dispatch on the intersection of classes that the base learners request, see Section "Specialized GraphLearners";
+  # Since base learners can change dynamically, we don't want to update the actual class of the Graph every time.
+  # Instead we do a pseudo-S3-dispatch where we can determine the effective class once in as_learner.
   # classes of the Graph itself are skipped, as they would dispatch back to this method.
   for (graph_class in setdiff(x$graph_class, class(x))) {
     method = getS3method("as_learner", graph_class, optional = TRUE)
