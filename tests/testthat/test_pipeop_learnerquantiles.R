@@ -51,10 +51,11 @@ test_that("PipeOpLearnerQuantiles - basic properties", {
 
 test_that("PipeOpLearnerQuantiles - param set and values", {
   lrn = mlr_learners$get("regr.featureless")
+  lrn$param_set$set_values(robust = NULL)  # only set before mlr3#1649
   po = PipeOpLearnerQuantiles$new(lrn)
 
   expect_subset(c("robust", "quantiles.q_vals", "quantiles.q_response"), po$param_set$ids())
-  expect_equal(po$param_set$values, list(quantiles.q_vals = c(0.05, 0.5, 0.95), quantiles.q_response = 0.5, robust = FALSE))
+  expect_equal(po$param_set$values, list(quantiles.q_vals = c(0.05, 0.5, 0.95), quantiles.q_response = 0.5))
 
   po$param_set$values$robust = TRUE
   expect_equal(po$param_set$values, list(quantiles.q_vals = c(0.05, 0.5, 0.95), quantiles.q_response = 0.5, robust = TRUE))
