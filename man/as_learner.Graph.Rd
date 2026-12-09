@@ -56,7 +56,7 @@ Predict type of the resulting \code{\link{GraphLearner}}.
 If \code{NULL} (default), it is inferred from \code{x}.}
 }
 \value{
-\code{\link{GraphLearner}}
+\code{\link{GraphLearner}}, or a subclass of it, see Section \emph{Specialized GraphLearners}.
 }
 \description{
 Methods for \code{\link[mlr3:as_learner]{as_learner()}} that wrap a \code{\link{Graph}} or a \code{\link{PipeOp}} in a \code{\link{GraphLearner}}.
@@ -66,6 +66,26 @@ A \code{\link{PipeOp}} is first converted to a \code{\link{Graph}} using \code{\
 
 The arguments \code{id}, \code{param_vals}, \code{task_type}, and \code{predict_type} are passed on to the \code{\link{GraphLearner}} constructor.
 Unknown arguments raise an error.
+}
+
+\section{Specialized GraphLearners}{
+
+Instead of returning a \code{\link{GraphLearner}}, extension packages can also make \code{as_learner()} return a subclass of \code{\link{GraphLearner}}.
+For this, their \code{\link[mlr3:Learner]{Learner}}s get a read-only \verb{$graph_class} field
+with class names, most specific first,
+and the package registers an \code{as_learner()} method with the arguments of \code{as_learner.Graph()} for one of them.
+
+The \verb{$graph_class} field of \code{x} (see \code{\link{Graph}})
+contains the classes that all possible base learners of \code{x} have in common, considering all branches.
+\code{as_learner.Graph()} calls the method of the first of these classes that has one.
+It calls this method directly rather than via S3 dispatch,
+and does not add the classes in \verb{$graph_class} to the class of \code{x},
+so other S3 generics and \code{inherits()} do not see them.
+The method therefore has to construct the learner itself, e.g. via \verb{$new()},
+because calling \code{as_learner()} on \code{x} again would end up in the same method.
+If \verb{$graph_class} is empty or none of its classes has a method, a \code{\link{GraphLearner}} is constructed as usual.
+In particular, this happens for a branched \code{x} whose branches have no class in common,
+even if the selected branch alone would be converted to a subclass.
 }
 
 \examples{
