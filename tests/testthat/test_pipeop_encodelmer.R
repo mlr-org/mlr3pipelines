@@ -57,7 +57,7 @@ test_that("PipeOpEncodeLmer multi and binaryclass", {
   task = mlr3::TaskClassif$new("task",
     data.table::data.table(x = sample_n_letters(20, 2), y = sample_n_letters(20, 3), z = seq_len(20)), "x")
 
-  expect_datapreproc_pipeop_class(PipeOpEncodeLmer, task = task)
+  expect_datapreproc_pipeop_class(PipeOpEncodeLmer, task = task, binary_empty_level_error = TRUE)
   op = PipeOpEncodeLmer$new()
   expect_pipeop(op)
   nt = train_pipeop(op, inputs = list(task))[[1L]]
@@ -92,6 +92,15 @@ test_that("PipeOpEncodeLmer Edge Cases", {
   expect_true("factor" %nin% nt$feature_types$type)
 })
 
+
+test_that("PipeOpEncodeLmer informative error if only one class is observed", {
+  skip_if_not_installed("nloptr")
+  skip_if_not_installed("lme4")
+
+  task = tsk("german_credit")
+  task$filter(task$row_ids[task$truth() == "good"])
+  expect_error(po("encodelmer")$train(list(task)), "at least two target classes, but only class 'good' is observed")
+})
 
 test_that("PipeOpEncodeLmer on derived task types", {
   skip_if_not_installed("nloptr")

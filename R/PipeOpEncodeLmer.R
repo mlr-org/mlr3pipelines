@@ -118,6 +118,9 @@ PipeOpEncodeLmer = R6Class("PipeOpEncodeLmer",
       # for prediction, use complete encoding model
       # different funs depending on task.type / multi/binaryclass
 
+      if (task_type == "classif" && ncol(dt)) {
+        assert_two_observed_classes(target)
+      }
       state$target_levels = if (task_type == "classif") levels(droplevels(target)) else NULL
 
       # one vs rest for multiclass.

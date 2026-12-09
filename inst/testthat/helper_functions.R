@@ -290,7 +290,8 @@ expect_pipeop_class = function(poclass, constargs = list(), check_ps_default_val
 #  - predicting on task that has different column layout than training gives an error
 #  - training on task with no columns returns task with no columns
 #  - training on task when affect_columns is FALSE does not change task
-#  - training on classification tasks with empty target level
+#  - training on classification tasks with a target level without observations works and keeps the level
+#    (gives an error for binary tasks if `binary_empty_level_error`)
 #  - predicting on task with no columns returns task with no columns (if training happened on the same)
 #  - predicting on task with no rows returns task with no rows (if predict_rows_independent)
 #  - predicting without target column works
@@ -302,12 +303,15 @@ expect_pipeop_class = function(poclass, constargs = list(), check_ps_default_val
 #  - preproc() gives no error with data.table indata if PipeOp works without target column
 #
 # `task` must have at least two feature columns and at least two rows.
+# `binary_empty_level_error` states whether training on a binary classification task where one class has no observations
+# is expected to give an error; it has no effect for other tasks.
 expect_datapreproc_pipeop_class = function(poclass, constargs = list(), task,
   predict_like_train = TRUE, predict_rows_independent = TRUE,
   deterministic_train = TRUE, deterministic_predict = TRUE,
   affect_context_independent = TRUE,  # whether excluding a column does not change what happens to the other columns
   tolerance = sqrt(.Machine$double.eps),
-  check_ps_default_values = TRUE) {
+  check_ps_default_values = TRUE,
+  binary_empty_level_error = FALSE) {
   # NOTE
   # The 'tolerance' parameter is not used in many places yet; if tolerance becomes a problem, add the
   # 'tolerance = tolerance' argument to `expect_equal`.
@@ -481,15 +485,20 @@ expect_datapreproc_pipeop_class = function(poclass, constargs = list(), task,
 
   }
 
-  # test that training works for classification tasks with empty target level, #881
+  # test that training works for classification tasks with a target level without observations, #881
+  # Rows of one class are removed instead of adding a level, so that binary tasks stay binary.
   if (po$input$train != "Task" && inherits(task, "TaskClassif")) {
+    empty_class = task$class_names[length(task$class_names)]
     task3 = task$clone(deep = TRUE)
-    new_levels = list(c(task3$levels(cols = task3$target_names)[[task3$target_names]], "empty_level"))
-    task3$set_levels(set_names(new_levels, task3$target_names))
-    expect_no_error({
-      train_out = po$train(list(task3))
-      expect_contains(train_out[[1L]]$levels(cols = task$target_names)[[1L]], "empty_level")
-    })
+    task3$filter(task3$row_ids[task3$truth() %nin% empty_class])
+    if (binary_empty_level_error && "twoclass" %in% task3$properties) {
+      expect_error(po$train(list(task3)))
+    } else {
+      expect_no_error({
+        train_out = po$train(list(task3))
+        expect_contains(train_out[[1L]]$levels(cols = task$target_names)[[1L]], empty_class)
+      })
+    }
   }
 
   po$train(list(task))

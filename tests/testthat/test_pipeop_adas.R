@@ -5,7 +5,8 @@ test_that("PipeOpADAS - basic properties", {
 
   task = mlr_tasks$get("spam")
 
-  expect_datapreproc_pipeop_class(PipeOpADAS, task = task, predict_like_train = FALSE, deterministic_train = FALSE)
+  expect_datapreproc_pipeop_class(PipeOpADAS, task = task, predict_like_train = FALSE, deterministic_train = FALSE,
+    binary_empty_level_error = TRUE)
 })
 
 test_that("PipeOpADAS - train works as intended", {
@@ -54,6 +55,14 @@ test_that("PipeOpADAS - train works as intended", {
     task
   )
 
+})
+
+test_that("PipeOpADAS - informative error if only one class is observed", {
+  skip_if_not_installed("smotefamily")
+
+  task = tsk("spam")
+  task$filter(task$row_ids[task$truth() == "spam"])
+  expect_error(po("adas")$train(list(task)), "at least two target classes, but only class 'spam' is observed")
 })
 
 test_that("PipeOpADAS - handling of feature named 'class'", {

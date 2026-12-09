@@ -5,7 +5,8 @@ test_that("PipeOpSmoteNC - basic properties", {
 
   task = mlr_tasks$get("german_credit")
 
-  expect_datapreproc_pipeop_class(PipeOpSmoteNC, task = task, predict_like_train = FALSE, deterministic_train = FALSE)
+  expect_datapreproc_pipeop_class(PipeOpSmoteNC, task = task, predict_like_train = FALSE, deterministic_train = FALSE,
+    binary_empty_level_error = TRUE)
 
 })
 
@@ -83,6 +84,14 @@ test_that("PipeOpSmoteNC - train works as intended", {
 
   expect_equal(train_out, smotenc_out)
 
+})
+
+test_that("PipeOpSmoteNC - informative error if only one class is observed", {
+  skip_if_not_installed("themis")
+
+  task = tsk("german_credit")
+  task$filter(task$row_ids[task$truth() == "good"])
+  expect_error(po("smotenc")$train(list(task)), "at least two target classes, but only class 'good' is observed")
 })
 
 test_that("PipeOpSmoteNC - handles name column", {

@@ -209,6 +209,9 @@ PipeOpVtreat = R6Class("PipeOpVtreat",
       if (length(var_list) == 0L) {
         return(task)  # early exit
       }
+      if (task_type == "classif") {
+        assert_two_observed_classes(task$truth())
+      }
 
       if (length(self$param_set$values$imputation_map)) {
         assert_subset(names(self$param_set$values$imputation_map), choices = var_list, empty.ok = TRUE)

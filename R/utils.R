@@ -115,6 +115,18 @@ assert_regr_or_classif_task = function(task) {
   stopf("Only TaskRegr, TaskClassif, or tasks inheriting from them are supported, but got %s.", class(task)[[1L]])
 }
 
+# Oversampling and target encoding need observations of at least two classes of the target factor `truth`.
+# A class can lack observations while remaining a level, e.g. after subsampling, see #881.
+assert_two_observed_classes = function(truth) {
+  observed = levels(droplevels(truth))
+  if (length(observed) < 2L) {
+    found = if (length(observed)) sprintf("only class '%s' is observed", observed) else "no class is observed"
+    stopf("Training requires observations of at least two target classes, but %s. %s", found,
+      "This can happen if all rows of a class were removed, e.g. by subsampling.")
+  }
+  invisible(truth)
+}
+
 # these must be at the root and can not be anonymous functions because all.equal fails otherwise.
 check_function_or_null = function(x) check_function(x, null.ok = TRUE)
 check_numeric_valid_threshold = function(x) check_numeric(x, any.missing = FALSE, min.len = 1, lower = 0, upper = 1)
