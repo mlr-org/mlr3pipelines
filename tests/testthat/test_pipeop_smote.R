@@ -8,7 +8,7 @@ test_that("PipeOpSmote - basic properties", {
   task = TaskClassif$new(id = "unbalanced", backend = data, target = "result")
 
   expect_datapreproc_pipeop_class(PipeOpSmote,
-    task = task, predict_like_train = FALSE, deterministic_train = FALSE)
+    task = task, predict_like_train = FALSE, deterministic_train = FALSE, binary_empty_level_error = TRUE)
 
   op = PipeOpSmote$new(param_vals = list(K = 3))
   set.seed(1234)
@@ -32,6 +32,14 @@ test_that("compare to smotefamily::SMOTE", {
   st = invoke(smotefamily::SMOTE, X = data[, -3], target = data[, 3], K = 3, .opts = list(warnPartialMatchArgs = FALSE))
   expect_equal(result[[1]]$data()[1001:nrow(st$data), c(2:3)], as.data.table(st$syn_data)[, 1:2])
   expect_equal(as.character(result[[1]]$data()[1001:nrow(st$data), result]), st$syn_data[, 3])
+})
+
+test_that("PipeOpSmote - informative error if only one class is observed", {
+  skip_if_not_installed("smotefamily")
+
+  task = tsk("spam")
+  task$filter(task$row_ids[task$truth() == "spam"])
+  expect_error(po("smote")$train(list(task)), "at least two target classes, but only class 'spam' is observed")
 })
 
 test_that("PipeOpSmote - handling of feature named 'class'", {

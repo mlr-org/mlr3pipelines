@@ -116,6 +116,7 @@ PipeOpSmoteNC = R6Class("PipeOpSmoteNC",
       if (!any(task$feature_types$type %in% c("numeric", "integer"))) {
         stop("SmoteNC requires at least one numeric or integer feature.")
       }
+      assert_two_observed_classes(task$truth())
 
       # Remove unseen target levels, see #881
       # Save original levels to re-add them later
