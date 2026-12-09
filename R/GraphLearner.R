@@ -82,10 +82,8 @@
 #' * `marshaled` :: `logical(1)`\cr
 #'   Whether the learner is marshaled.
 #' * `graph_class` :: `character`\cr
-#'   Classes that this `GraphLearner` contributes to the `$graph_class` of a [`Graph`] in which it is a base learner,
+#'   The `$graph_class` of `$graph`, which this `GraphLearner` contributes if it is a base learner of another [`Graph`],
 #'   see [`as_learner.Graph()`].
-#'   This is the `$graph_class` of `$graph`, so a [`Graph`] containing a `GraphLearner` is converted to the same kind of
-#'   [`Learner`][mlr3::Learner] as the [`Graph`] it wraps.
 #'   Read-only.
 #' * `impute_selected_features` :: `logical(1)`\cr
 #'   Whether to heuristically determine `$selected_features()` as all `$selected_features()` of all "base learner" Learners,
@@ -692,26 +690,22 @@ unmarshal_model.graph_learner_model_marshaled = function(model, inplace = FALSE,
 #' Unknown arguments raise an error.
 #'
 #' @section Specialized GraphLearners:
-#' Extension packages can make `as_learner()` return a subclass of [`GraphLearner`] with additional methods,
-#' for [`Graph`]s whose base learners are their [`Learner`][mlr3::Learner]s.
-#' For this, the [`Learner`][mlr3::Learner] gets a read-only `$graph_class` field,
-#' a `character` vector of class names, most specific first,
-#' and the package registers an `as_learner()` method for at least one of these classes,
-#' which takes the same arguments as `as_learner.Graph()`.
+#' Instead of returning a [`GraphLearner`], extension packages can also make `as_learner()` return a subclass of [`GraphLearner`].
+#' For this, their [`Learner`][mlr3::Learner]s get a read-only `$graph_class` field
+#' with class names, most specific first,
+#' and the package registers an `as_learner()` method with the arguments of `as_learner.Graph()` for one of them.
 #'
-#' `as_learner.Graph()` calls the method of the first class in the `$graph_class` field of `x` (see [`Graph`])
-#' that has one, and constructs a [`GraphLearner`] if there is none.
-#' The method receives the [`Graph`] as `x`, although `x` does not inherit from the class.
-#' It therefore has to construct the learner itself, e.g. via `$new()`, instead of calling `as_learner()` on `x` again.
-#'
-#' The `$graph_class` of `x` contains the classes that all possible base learners of `x` have in common,
-#' considering all branches.
-#' The resulting learner therefore has to cope with branching,
-#' as well as with [`Graph`]s that have several base learners, such as ensembles.
-#' It should throw an error from the methods that do not support the given [`Graph`], and not from its construction.
-#' A [`GraphLearner`] that is a base learner of `x` contributes the `$graph_class` of the [`Graph`] it wraps.
-#' The classes are determined when `as_learner()` is called, so changing `x` afterwards does not change the class of the
-#' resulting learner.
+#' The `$graph_class` field of `x` (see [`Graph`])
+#' contains the classes that all possible base learners of `x` have in common, considering all branches.
+#' `as_learner.Graph()` calls the method of the first of these classes that has one.
+#' It calls this method directly rather than via S3 dispatch,
+#' and does not add the classes in `$graph_class` to the class of `x`,
+#' so other S3 generics and `inherits()` do not see them.
+#' The method therefore has to construct the learner itself, e.g. via `$new()`,
+#' because calling `as_learner()` on `x` again would end up in the same method.
+#' If `$graph_class` is empty or none of its classes has a method, a [`GraphLearner`] is constructed as usual.
+#' In particular, this happens for a branched `x` whose branches have no class in common,
+#' even if the selected branch alone would be converted to a subclass.
 #'
 #' @param x ([`Graph`] | [`PipeOp`])\cr
 #'   Object to convert.
@@ -741,7 +735,7 @@ unmarshal_model.graph_learner_model_marshaled = function(model, inplace = FALSE,
 #' @param predict_type (`character(1)` | `NULL`)\cr
 #'   Predict type of the resulting [`GraphLearner`].
 #'   If `NULL` (default), it is inferred from `x`.
-#' @return [`GraphLearner`], or a subclass of it if `x` has a `$graph_class`, see Section *Specialized GraphLearners*.
+#' @return [`GraphLearner`], or a subclass of it, see Section *Specialized GraphLearners*.
 #' @seealso [`mlr_learners_graph`] for details on [`GraphLearner`].
 #' @export
 #' @examplesIf requireNamespace("rpart")

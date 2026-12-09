@@ -91,10 +91,8 @@ For more details on the possible values, see \code{\link[mlr3:Learner]{mlr3::Lea
 \item \code{marshaled} :: \code{logical(1)}\cr
 Whether the learner is marshaled.
 \item \code{graph_class} :: \code{character}\cr
-Classes that this \code{GraphLearner} contributes to the \verb{$graph_class} of a \code{\link{Graph}} in which it is a base learner,
+The \verb{$graph_class} of \verb{$graph}, which this \code{GraphLearner} contributes if it is a base learner of another \code{\link{Graph}},
 see \code{\link[=as_learner.Graph]{as_learner.Graph()}}.
-This is the \verb{$graph_class} of \verb{$graph}, so a \code{\link{Graph}} containing a \code{GraphLearner} is converted to the same kind of
-\code{\link[mlr3:Learner]{Learner}} as the \code{\link{Graph}} it wraps.
 Read-only.
 \item \code{impute_selected_features} :: \code{logical(1)}\cr
 Whether to heuristically determine \verb{$selected_features()} as all \verb{$selected_features()} of all "base learner" Learners,
