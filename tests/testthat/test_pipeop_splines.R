@@ -9,6 +9,22 @@ test_that("PipeOpSplines - basic properties", {
   # when we train we get the Boundary.knots, when we now predict on the same data the results will change
 })
 
+test_that("only numeric and integer features are affected", {
+  skip_if_not_installed("splines")
+  task = tsk("german_credit")
+  numerics = task$feature_types[type %in% c("numeric", "integer"), id]
+  others = setdiff(task$feature_names, numerics)
+  expect_true(length(others) > 0L)
+
+  op = po("splines", df = 2L)
+  trained = op$train(list(task))[[1]]
+  expect_equal(trained$data(cols = others), task$data(cols = others))
+  expect_set_equal(setdiff(trained$feature_names, others), paste0(rep(numerics, each = 2L), ".splines.", 1:2))
+  expect_equal(op$predict(list(task))[[1]]$data(), trained$data())
+
+  expect_task(po("splines")$train(list(task))[[1]])
+})
+
 test_that("degree follows the Paradox dormant-value contract", {
   skip_if_not_installed("splines")
   if (packageVersion("paradox") < "2.0.0") {
