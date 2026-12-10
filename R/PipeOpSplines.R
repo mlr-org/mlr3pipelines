@@ -148,7 +148,7 @@ PipeOpSplines = R6Class("PipeOpSplines",
         args = pv
         args$type = NULL
         # `df` is ignored when `knots` is given.
-        # States from #1067 that did not store `knots` fall back to `pv$knots`.
+        # States from before #1067 that did not store `knots` fall back to `pv$knots`.
         args$knots = self$state$knots[[i]] %??% pv$knots[[i]]
         args$Boundary.knots = self$state$Boundary.knots[[i]]
         if (pv$type == "polynomial") {
