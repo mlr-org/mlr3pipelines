@@ -8,10 +8,11 @@
 \code{\link[R6:R6Class]{R6Class}} object inheriting from \code{\link{PipeOpTaskPreproc}}/\code{\link{PipeOp}}.
 }
 \description{
-Replaces numeric features with columns representing spline basis expansions.
-Only affects \code{numeric} and \code{integer} features; features of other types are left unchanged.
+Replaces \code{numeric} and \code{integer} features with columns representing spline basis expansions,
+features of other types are left unchanged.
 
-Depending on the type parameter, constructs polynomial B-splines \code{\link[splines:bs]{splines::bs()}} or natural cubic splines \code{\link[splines:ns]{splines::ns()}} for the respective column.
+Depending on the type parameter, constructs polynomial B-splines \code{\link[splines:bs]{splines::bs()}} or natural cubic splines
+\code{\link[splines:ns]{splines::ns()}} for the respective column.
 }
 \section{Construction}{
 

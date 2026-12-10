@@ -11,7 +11,7 @@
 * Fix: `PipeOpLearnerCV` no longer adds the measure weights and `extra` data of the `Learner`'s predictions as features to its output `Task` (#1010, thanks to @chenyangsu).
 * Fix: `PipeOpEncodeImpact`, `PipeOpEncodeLmer`, and `PipeOpVtreat` now always give an informative error during training for `TaskSupervised` `Task`s that inherit from neither `TaskRegr` nor `TaskClassif` (e.g. `TaskSurv` from `mlr3proba`), even if no columns are affected, instead of silently producing wrong encodings or failing obscurely (#913).
 * feat: `PipeOpEncodePLTree` now also accepts the names of `Task` classes derived from `TaskRegr` / `TaskClassif` that are registered by extension packages (e.g. `"TaskRegrST"`) as `task_type` (#913).
-* Fix: `PipeOpSplines` now only affects `numeric` and `integer` features, instead of also trying to transform `factor` and other non-numeric features, which made it fail on `Task`s with such features, e.g. `tsk("german_credit")`.
+* Fix: `PipeOpSplines` now only affects `numeric` and `integer` features, instead of failing on `Task`s with other non-numerical feature types..
 * Fix: `PipeOpSubsample` with `stratify = TRUE` now gives a single, informative error message for `Task`s that do not inherit from `TaskClassif` (#913).
 * Fix: `PipeOpTuneThreshold` input channels now have type `TaskClassif`, so other `Task`s are rejected by the type check instead of failing while constructing the `PredictionClassif` (#913).
 * Fix: `PipeOpVtreat` now works with `Task`s inheriting from `TaskRegr` / `TaskClassif` that have a different task type (e.g. `TaskRegrST` / `TaskClassifST` from `mlr3spatiotempcv`) (#913).

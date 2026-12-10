@@ -5,10 +5,11 @@
 #' @format [`R6Class`][R6::R6Class] object inheriting from [`PipeOpTaskPreproc`]/[`PipeOp`].
 #'
 #' @description
-#' Replaces numeric features with columns representing spline basis expansions.
-#' Only affects `numeric` and `integer` features; features of other types are left unchanged.
+#' Replaces `numeric` and `integer` features with columns representing spline basis expansions, 
+#' features of other types are left unchanged.
 #'
-#' Depending on the type parameter, constructs polynomial B-splines [`splines::bs()`] or natural cubic splines [`splines::ns()`] for the respective column.
+#' Depending on the type parameter, constructs polynomial B-splines [`splines::bs()`] or natural cubic splines 
+#' [`splines::ns()`] for the respective column.
 #'
 #' @section Construction:
 #' ```
