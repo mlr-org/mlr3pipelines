@@ -6,6 +6,7 @@
 #'
 #' @description
 #' Replaces numeric features with columns representing spline basis expansions.
+#' Only affects `numeric` and `integer` features; features of other types are left unchanged.
 #'
 #' Depending on the type parameter, constructs polynomial B-splines [`splines::bs()`] or natural cubic splines [`splines::ns()`] for the respective column.
 #'
@@ -95,7 +96,8 @@ PipeOpSplines = R6Class("PipeOpSplines",
         Boundary.knots = p_uty(default = NULL, custom_check = function(x) check_list(x, any.missing = FALSE, null.ok = TRUE, names = "named"), 
           tags = c("train", "splines"))
       )
-      super$initialize(id = id, param_set = ps, param_vals = param_vals, packages = c("splines", "stats"))
+      super$initialize(id = id, param_set = ps, param_vals = param_vals, packages = c("splines", "stats"),
+        feature_types = c("numeric", "integer"))
     }
   ),
   private = list(
