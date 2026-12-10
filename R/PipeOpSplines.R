@@ -62,6 +62,8 @@
 #' either provided by the user or calculated during training, are stored in the `PipeOp`'s `$state`.
 #' During prediction, these knots are used to evaluate the same spline basis on the new data,
 #' as [`predict()`][splines::predict.bs] does for [`splines::bs()`] and [`splines::ns()`].
+#' Training fails for features with fewer than two distinct non-missing values for which no `Boundary.knots` are given,
+#' since their range does not define a spline basis.
 #'
 #' @section Fields:
 #' Only fields inherited from [`PipeOp`].
@@ -112,6 +114,14 @@ PipeOpSplines = R6Class("PipeOpSplines",
       kn = list()
       pv = self$param_set$get_values(tags = "splines")
 
+      constant = names(dt)[map_lgl(dt, function(x) uniqueN(x, na.rm = TRUE) < 2L)]
+      constant = setdiff(constant, names(pv$Boundary.knots))
+      if (length(constant)) {
+        # nolint next
+        stopf("Cannot compute 'Boundary.knots' of features with fewer than two distinct non-missing values: %s. Exclude them using 'affect_columns' or set their 'Boundary.knots'.",
+          str_collapse(constant, quote = "'"))
+      }
+
       for (i in colnames(dt)) {
         args = pv
         args$type = NULL
@@ -138,7 +148,7 @@ PipeOpSplines = R6Class("PipeOpSplines",
         args = pv
         args$type = NULL
         # `df` is ignored when `knots` is given.
-        # States from versions that did not store `knots` fall back to `pv$knots`.
+        # States from #1067 that did not store `knots` fall back to `pv$knots`.
         args$knots = self$state$knots[[i]] %??% pv$knots[[i]]
         args$Boundary.knots = self$state$Boundary.knots[[i]]
         if (pv$type == "polynomial") {

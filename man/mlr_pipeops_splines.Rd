@@ -79,6 +79,8 @@ After training, the \code{Boundary.knots} and the interior \code{knots},
 either provided by the user or calculated during training, are stored in the \code{PipeOp}'s \verb{$state}.
 During prediction, these knots are used to evaluate the same spline basis on the new data,
 as \code{\link[splines:predict.bs]{predict()}} does for \code{\link[splines:bs]{splines::bs()}} and \code{\link[splines:ns]{splines::ns()}}.
+Training fails for features with fewer than two distinct non-missing values for which no \code{Boundary.knots} are given,
+since their range does not define a spline basis.
 }
 
 \section{Fields}{
