@@ -25,8 +25,13 @@
 #' The output is the input [`Task`][mlr3::Task] with the selected columns transformed according to the specified Splines Method.
 #'
 #' @section State:
-#' The `$state` is a named `list` with the `$state` elements inherited from [`PipeOpTaskPreproc`].
-#' After training the `Boundary.knots` will be given to the `$state`.
+#' The `$state` is a named `list` with the `$state` elements inherited from [`PipeOpTaskPreproc`], as well as:
+#' * `Boundary.knots` :: named `list`\cr
+#'   Boundary knots of each affected feature, either given by the `Boundary.knots` hyperparameter
+#'   or computed from the training data.
+#' * `knots` :: named `list`\cr
+#'   Interior knots of each affected feature, either given by the `knots` hyperparameter,
+#'   computed from the training data according to `df`, or empty.
 #'
 #' @section Parameters:
 #' The parameters are the parameters inherited from [`PipeOpTaskPreproc`], as well as:
@@ -53,8 +58,10 @@
 #'
 #' @section Internals:
 #' Creates a spline basis using either [`splines::bs`] or [`splines::ns`] depending on the hyperparameter `type`.
-#' After training, the `Boundary.knots` that were either provided by the user or calculated during training are
-#' stored in the `PipeOp`'s `$state`.
+#' After training, the `Boundary.knots` and the interior `knots`,
+#' either provided by the user or calculated during training, are stored in the `PipeOp`'s `$state`.
+#' During prediction, these knots are used to evaluate the same spline basis on the new data,
+#' as [`predict()`][splines::predict.bs] does for [`splines::bs()`] and [`splines::ns()`].
 #'
 #' @section Fields:
 #' Only fields inherited from [`PipeOp`].
@@ -102,6 +109,7 @@ PipeOpSplines = R6Class("PipeOpSplines",
     .train_dt = function(dt, levels, target) {
       result = list()
       bk = list()
+      kn = list()
       pv = self$param_set$get_values(tags = "splines")
 
       for (i in colnames(dt)) {
@@ -116,8 +124,10 @@ PipeOpSplines = R6Class("PipeOpSplines",
         }
         colnames(result[[i]]) = paste0("splines.", seq_len(ncol(result[[i]])))
         bk[[i]] = attributes(result[[i]])$Boundary.knots
+        kn[[i]] = attributes(result[[i]])$knots
       }
       self$state$Boundary.knots = bk
+      self$state$knots = kn
       result
     },
     .predict_dt = function(dt, levels) {
@@ -127,7 +137,9 @@ PipeOpSplines = R6Class("PipeOpSplines",
       for (i in colnames(dt)) {
         args = pv
         args$type = NULL
-        args$knots = pv$knots[[i]]
+        # `df` is ignored when `knots` is given.
+        # States from versions that did not store `knots` fall back to `pv$knots`.
+        args$knots = self$state$knots[[i]] %??% pv$knots[[i]]
         args$Boundary.knots = self$state$Boundary.knots[[i]]
         if (pv$type == "polynomial") {
           result[[i]] = invoke(splines::bs, .args = args, x = dt[[i]], warn.outside = FALSE)

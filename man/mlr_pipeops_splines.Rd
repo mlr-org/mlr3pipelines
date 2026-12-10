@@ -34,8 +34,15 @@ The output is the input \code{\link[mlr3:Task]{Task}} with the selected columns 
 
 \section{State}{
 
-The \verb{$state} is a named \code{list} with the \verb{$state} elements inherited from \code{\link{PipeOpTaskPreproc}}.
-After training the \code{Boundary.knots} will be given to the \verb{$state}.
+The \verb{$state} is a named \code{list} with the \verb{$state} elements inherited from \code{\link{PipeOpTaskPreproc}}, as well as:
+\itemize{
+\item \code{Boundary.knots} :: named \code{list}\cr
+Boundary knots of each affected feature, either given by the \code{Boundary.knots} hyperparameter
+or computed from the training data.
+\item \code{knots} :: named \code{list}\cr
+Interior knots of each affected feature, either given by the \code{knots} hyperparameter,
+computed from the training data according to \code{df}, or empty.
+}
 }
 
 \section{Parameters}{
@@ -68,8 +75,10 @@ Default is \code{NULL}. Depending on \code{type}, see either \code{\link[splines
 \section{Internals}{
 
 Creates a spline basis using either \code{\link[splines:bs]{splines::bs}} or \code{\link[splines:ns]{splines::ns}} depending on the hyperparameter \code{type}.
-After training, the \code{Boundary.knots} that were either provided by the user or calculated during training are
-stored in the \code{PipeOp}'s \verb{$state}.
+After training, the \code{Boundary.knots} and the interior \code{knots},
+either provided by the user or calculated during training, are stored in the \code{PipeOp}'s \verb{$state}.
+During prediction, these knots are used to evaluate the same spline basis on the new data,
+as \code{\link[splines:predict.bs]{predict()}} does for \code{\link[splines:bs]{splines::bs()}} and \code{\link[splines:ns]{splines::ns()}}.
 }
 
 \section{Fields}{
