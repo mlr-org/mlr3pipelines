@@ -5,8 +5,60 @@ skip_on_cran()
 test_that("PipeOpSplines - basic properties", {
   skip_if_not_installed("splines")
   task = mlr_tasks$get("iris")
-  expect_datapreproc_pipeop_class(PipeOpSplines, task = task, predict_like_train = FALSE)
-  # when we train we get the Boundary.knots, when we now predict on the same data the results will change
+  expect_datapreproc_pipeop_class(PipeOpSplines, task = task)
+  expect_datapreproc_pipeop_class(PipeOpSplines, constargs = list(param_vals = list(df = 5L)), task = task)
+  expect_datapreproc_pipeop_class(PipeOpSplines, constargs = list(param_vals = list(type = "polynomial", df = 5L)),
+    task = task)
+})
+
+test_that("prediction equals predict() of splines::ns() and splines::bs()", {
+  skip_if_not_installed("splines")
+  task = tsk("iris")
+  train_rows = seq(1L, 150L, by = 2L)
+  test_rows = seq(2L, 150L, by = 2L)
+  quantiles = function(probs) sapply(task$feature_names, function(f) quantile(iris[[f]][train_rows], probs),
+    simplify = FALSE)
+  knots = quantiles(c(0.3, 0.6))
+  boundary = quantiles(c(0.1, 0.9))
+  settings = list(
+    list(type = "natural"),
+    list(type = "natural", df = 5L),
+    list(type = "natural", df = 3L, intercept = TRUE),
+    list(type = "natural", knots = knots, Boundary.knots = boundary),
+    list(type = "polynomial"),
+    list(type = "polynomial", df = 5L),
+    list(type = "polynomial", df = 4L, degree = 2L, intercept = TRUE),
+    list(type = "polynomial", degree = 1L, knots = knots, Boundary.knots = boundary)
+  )
+  for (i in seq_along(settings)) {
+    pv = settings[[i]]
+    op = po("splines", param_vals = pv)
+    op$train(list(task$clone()$filter(train_rows)))
+    result = op$predict(list(task$clone()$filter(test_rows)))[[1L]]$data()
+    basis = if (pv$type == "natural") splines::ns else splines::bs
+    for (feature in task$feature_names) {
+      args = pv
+      args$type = NULL
+      args$knots = pv$knots[[feature]]
+      args$Boundary.knots = pv$Boundary.knots[[feature]]
+      expected = suppressWarnings(
+        predict(invoke(basis, x = iris[[feature]][train_rows], .args = args), iris[[feature]][test_rows])
+      )
+      actual = as.matrix(result[, startsWith(names(result), feature), with = FALSE])
+      expect_equal(unname(actual), matrix(expected, nrow = length(test_rows)),
+        info = sprintf("setting %i, feature %s", i, feature))
+    }
+    expect_equal(op$predict(list(task$clone()$filter(test_rows[[1L]])))[[1L]]$data(), result[1L])
+  }
+})
+
+test_that("constant features give an error unless Boundary.knots are given", {
+  skip_if_not_installed("splines")
+  task = as_task_regr(data.table(y = 1:10, x = c(NA, rep(3, 9)), z = 1:10), target = "y")
+  for (type in c("natural", "polynomial")) {
+    expect_error(po("splines", type = type)$train(list(task)), "fewer than two distinct non-missing values: 'x'\\.")
+    expect_task(po("splines", type = type, Boundary.knots = list(x = c(0, 10)))$train(list(task))[[1L]])
+  }
 })
 
 test_that("degree follows the Paradox dormant-value contract", {
