@@ -42,15 +42,18 @@
 #'   Whether the created weights should be stored as a `weights_measure` column or not. Initialized to `FALSE`.
 #' * `weight_method` :: `character(1)` \cr
 #'   The method that is chosen to determine the weights of the samples. Methods encompass `"inverse_class_frequency"`, `"inverse_square_root_of_frequency"`, `"median_frequency_balancing"` and `"explicit"`.
-#'   In case of `"explicit"`, the `mapping` hyperparameter must be use. Initialized to `"explicit"`.
+#'   The non-`"explicit"` methods compute the class frequencies only from the classes present in the training data,
+#'   so classes of the `Task` without observations, e.g. in resampling folds, do not affect the weights.   
+#'   In case of `"explicit"`, the `mapping` hyperparameter must be used. Initialized to `"explicit"`.
 #' * `mapping` :: named `numeric` \cr
-#'   A named numeric vector that specifies a finite weight for each target class in the task. This only has an effect if `weight_method` is `explicit`.
+#'   A named numeric vector that specifies a finite weight for each target class present in the training data. This only has an effect if `weight_method` is `explicit`.
 #'
 #' @section Internals:
 #' Adds a `.WEIGHTS` column to the [`Task`][mlr3::Task], which is removed from the feature role and mapped to the requested weight roles.
 #' There will be a naming conflict if this column already exists and is *not* a weight column already. For potentially pre-existing weight columns, the weight 
 #' column role gets dropped, but they remain in the [`DataBackend`][mlr3::DataBackend] of the `Task`. \cr
-#' When `weight_method = "explicit"`, the mapping must cover every class present in the training data and may not contain additional classes. \cr
+#' When `weight_method = "explicit"`, the mapping must cover every class present in the training data
+#' and may not contain labels that are not classes of the `Task`. \cr
 #' The [`Learner`][mlr3::Learner] must support weights for this `PipeOp` to have an effect.
 #' 
 #' @section Fields:
@@ -108,28 +111,28 @@ PipeOpClassWeightsEx = R6Class("PipeOpClassWeightsEx",
         return(task)
       }
 
-      class_names = task$class_names
+      # character, so that `table()` ignores target levels without observations and lookups below go by class name
+      truth = as.character(task$truth())
+
       if (pv$weight_method == "explicit") {
         mapping_names = names(pv$mapping)
-        missing = setdiff(class_names, mapping_names)
-        extra = setdiff(mapping_names, class_names)
+        missing = setdiff(truth, mapping_names)
+        extra = setdiff(mapping_names, task$class_names)
 
         if (length(missing)) {
-          stopf("Explicit class weights must cover every class in the task; missing: %s", paste(missing, collapse = ", "))
+          stopf("Explicit class weights must cover every class present in the task; missing: %s", paste(missing, collapse = ", "))
         }
         if (length(extra)) {
           stopf("Explicit class weights contain labels not present in the task: %s", paste(extra, collapse = ", "))
         }
       }
-  
+
       weightcolname = ".WEIGHTS"
       if (weightcolname %in% unlist(task$col_roles)) {
         stopf("Weight column '%s' is already in the Task", weightcolname)
       }
 
-      truth = task$truth()
       class_frequency = prop.table(table(truth))
-      class_names = names(class_frequency)
 
       weights_by_class = switch(pv$weight_method,
         "inverse_class_frequency" = 1 / class_frequency,
@@ -138,9 +141,8 @@ PipeOpClassWeightsEx = R6Class("PipeOpClassWeightsEx",
         "explicit" = pv$mapping
       )
 
-      weights_table = data.table(weights_by_class[truth])
-      wcol = setnames(as.data.table(weights_table[[ncol(weights_table)]]), weightcolname)
-      
+      wcol = setnames(data.table(as.numeric(weights_by_class[truth])), weightcolname)
+
       task$cbind(wcol)
       task$col_roles$feature = setdiff(task$col_roles$feature, weightcolname)
 
