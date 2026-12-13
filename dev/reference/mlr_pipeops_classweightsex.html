@@ -111,9 +111,11 @@ Whether the created weights should be stored as a <code>weights_learner</code> c
 Whether the created weights should be stored as a <code>weights_measure</code> column or not. Initialized to <code>FALSE</code>.</p></li>
 <li><p><code>weight_method</code> :: <code>character(1)</code> <br>
 The method that is chosen to determine the weights of the samples. Methods encompass <code>"inverse_class_frequency"</code>, <code>"inverse_square_root_of_frequency"</code>, <code>"median_frequency_balancing"</code> and <code>"explicit"</code>.
-In case of <code>"explicit"</code>, the <code>mapping</code> hyperparameter must be use. Initialized to <code>"explicit"</code>.</p></li>
+The non-<code>"explicit"</code> methods compute the class frequencies only from the classes present in the training data,
+so classes of the <code>Task</code> without observations, e.g. in resampling folds, do not affect the weights.
+In case of <code>"explicit"</code>, the <code>mapping</code> hyperparameter must be used. Initialized to <code>"explicit"</code>.</p></li>
 <li><p><code>mapping</code> :: named <code>numeric</code> <br>
-A named numeric vector that specifies a finite weight for each target class in the task. This only has an effect if <code>weight_method</code> is <code>explicit</code>.</p></li>
+A named numeric vector that specifies a finite weight for each target class present in the training data. This only has an effect if <code>weight_method</code> is <code>explicit</code>.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="internals">Internals<a class="anchor" aria-label="anchor" href="#internals"></a></h2>
@@ -122,7 +124,8 @@ A named numeric vector that specifies a finite weight for each target class in t
 <p>Adds a <code>.WEIGHTS</code> column to the <code><a href="https://mlr3.mlr-org.com/reference/Task.html" class="external-link">Task</a></code>, which is removed from the feature role and mapped to the requested weight roles.
 There will be a naming conflict if this column already exists and is <em>not</em> a weight column already. For potentially pre-existing weight columns, the weight
 column role gets dropped, but they remain in the <code><a href="https://mlr3.mlr-org.com/reference/DataBackend.html" class="external-link">DataBackend</a></code> of the <code>Task</code>. <br>
-When <code>weight_method = "explicit"</code>, the mapping must cover every class present in the training data and may not contain additional classes. <br>
+When <code>weight_method = "explicit"</code>, the mapping must cover every class present in the training data
+and may not contain labels that are not classes of the <code>Task</code>. <br>
 The <code><a href="https://mlr3.mlr-org.com/reference/Learner.html" class="external-link">Learner</a></code> must support weights for this <code>PipeOp</code> to have an effect.</p>
     </div>
     <div class="section level2">

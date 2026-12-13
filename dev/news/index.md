@@ -38,6 +38,18 @@
   data of the `Learner`’s predictions as features to its output `Task`
   ([\#1010](https://github.com/mlr-org/mlr3pipelines/issues/1010),
   thanks to [@chenyangsu](https://github.com/chenyangsu)).
+- Fix: `PipeOpClassWeightsEx` now computes class frequencies only from
+  the classes present in the training data, so target levels without
+  observations, e.g. in resampling folds, no longer change the weights
+  of the other classes with
+  `weight_method = "median_frequency_balancing"`. With
+  `weight_method = "explicit"`, `mapping` no longer needs to contain a
+  weight for such levels
+  ([\#881](https://github.com/mlr-org/mlr3pipelines/issues/881)).
+- Fix: `PipeOpClassWeightsEx` with `weight_method = "explicit"` now
+  assigns the weights in `mapping` by class name. Previously, the
+  weights were assigned by position, so classes got the wrong weights
+  whenever `mapping` was not in the order of the target levels.
 - Fix: `PipeOpEncodeImpact`, `PipeOpEncodeLmer`, and `PipeOpVtreat` now
   always give an informative error during training for `TaskSupervised`
   `Task`s that inherit from neither `TaskRegr` nor `TaskClassif`

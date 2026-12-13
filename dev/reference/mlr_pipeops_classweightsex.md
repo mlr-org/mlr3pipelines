@@ -69,13 +69,16 @@ parameters are:
   The method that is chosen to determine the weights of the samples.
   Methods encompass `"inverse_class_frequency"`,
   `"inverse_square_root_of_frequency"`, `"median_frequency_balancing"`
-  and `"explicit"`. In case of `"explicit"`, the `mapping`
-  hyperparameter must be use. Initialized to `"explicit"`.
+  and `"explicit"`. The non-`"explicit"` methods compute the class
+  frequencies only from the classes present in the training data, so
+  classes of the `Task` without observations, e.g. in resampling folds,
+  do not affect the weights. In case of `"explicit"`, the `mapping`
+  hyperparameter must be used. Initialized to `"explicit"`.
 
 - `mapping` :: named `numeric`  
   A named numeric vector that specifies a finite weight for each target
-  class in the task. This only has an effect if `weight_method` is
-  `explicit`.
+  class present in the training data. This only has an effect if
+  `weight_method` is `explicit`.
 
 ## Internals
 
@@ -88,7 +91,8 @@ weight column role gets dropped, but they remain in the
 [`DataBackend`](https://mlr3.mlr-org.com/reference/DataBackend.html) of
 the `Task`.  
 When `weight_method = "explicit"`, the mapping must cover every class
-present in the training data and may not contain additional classes.  
+present in the training data and may not contain labels that are not
+classes of the `Task`.  
 The [`Learner`](https://mlr3.mlr-org.com/reference/Learner.html) must
 support weights for this `PipeOp` to have an effect.
 

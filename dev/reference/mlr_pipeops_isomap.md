@@ -177,10 +177,10 @@ Other PipeOps:
 library("mlr3")
 po = po("isomap", .mute = c("message", "output"))
 po$train(list(tsk("iris")))[[1]]$data()
-#> 2026-11-30 17:47:02.741354: Isomap START
-#> 2026-11-30 17:47:02.741729: constructing knn graph
-#> 2026-11-30 17:47:02.746584: calculating geodesic distances
-#> 2026-11-30 17:47:02.754733: Classical Scaling
+#> 2026-12-13 16:51:37.804718: Isomap START
+#> 2026-12-13 16:51:37.805354: constructing knn graph
+#> 2026-12-13 16:51:37.813679: calculating geodesic distances
+#> 2026-12-13 16:51:37.826022: Classical Scaling
 #>        Species     iso 1       iso 2
 #>         <fctr>     <num>       <num>
 #>   1:    setosa  3.006919  0.07103516
@@ -195,11 +195,11 @@ po$train(list(tsk("iris")))[[1]]$data()
 #> 149: virginica -2.147343 -0.45132197
 #> 150: virginica -1.496149 -0.38356003
 po$predict(list(tsk("iris")))[[1]]$data()
-#> 2026-11-30 17:47:02.768854: L-Isomap embed START
-#> 2026-11-30 17:47:02.769125: constructing knn graph
-#> 2026-11-30 17:47:02.774725: calculating geodesic distances
-#> 2026-11-30 17:47:02.79288: embedding
-#> 2026-11-30 17:47:02.793247: DONE
+#> 2026-12-13 16:51:37.854283: L-Isomap embed START
+#> 2026-12-13 16:51:37.854986: constructing knn graph
+#> 2026-12-13 16:51:37.865459: calculating geodesic distances
+#> 2026-12-13 16:51:37.894359: embedding
+#> 2026-12-13 16:51:37.89515: DONE
 #>        Species     iso 1       iso 2
 #>         <fctr>     <num>       <num>
 #>   1:    setosa  3.116505  0.14031343
