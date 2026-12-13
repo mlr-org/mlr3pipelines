@@ -80,7 +80,13 @@ Then for each class that is referenced by the \code{adjust} parameter (e.g. if \
 each class that is not the class with the fewest samples), \code{PipeOpClassBalancing} either throws out
 samples (downsampling), or adds additional rows that are equal to randomly chosen samples (upsampling),
 until the number of samples for these classes equals the "target class count".
-No upsampling is performed for classes that were not observed during training (i.e. empty factor levels in the target column).
+
+Classes without rows in the training data (i.e. empty factor levels of the target column) are ignored:
+they count neither towards the "target class count" nor towards the classes referenced by \code{adjust},
+and they remain empty levels of the target column of the resulting \code{\link[mlr3:Task]{Task}}.
+If only one class has rows, then it is both the "major" and the "minor" class,
+so \code{reference} values \code{"nonmajor"} and \code{"nonminor"} use its instance count,
+and \code{adjust} values \code{"nonmajor"} and \code{"nonminor"} do not up- or downsample any class.
 
 Uses \code{task$filter()} to remove rows. When identical rows are added during upsampling, then the \code{task$row_roles$use} can \emph{not} be used
 to duplicate rows because of [inaudible]; instead the \code{task$rbind()} function is used, and

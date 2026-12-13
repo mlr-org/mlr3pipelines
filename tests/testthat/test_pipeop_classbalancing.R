@@ -69,3 +69,52 @@ test_that("PipeOpClassBalancing: rate and multiple classes", {
   outtbl[TRUE] = 1
   expect_equal(table(nt$truth()), outtbl)
 })
+
+test_that("PipeOpClassBalancing ignores classes without rows", {
+  task = tsk("zoo")
+  task$filter(task$row_ids[task$truth() != "fish"])
+  task_dropped = task$clone()$droplevels()
+  op = po("classbalancing", ratio = 1.5)
+
+  for (reference in op$param_set$levels$reference) {
+    for (adjust in op$param_set$levels$adjust) {
+      op$param_set$set_values(reference = reference, adjust = adjust)
+      nt = op$train(list(task))[[1L]]
+      nt_dropped = op$train(list(task_dropped))[[1L]]
+      info = paste(reference, adjust)
+      expect_identical(nt$class_names, task$class_names, info = info)
+      expect_identical(table(nt$truth())[["fish"]], 0L, info = info)
+      expect_identical(table(nt$truth())[task_dropped$class_names], table(nt_dropped$truth()), info = info)
+    }
+  }
+
+  task = tsk("iris")$filter(1:100)
+  for (reference in c("all", "minor")) {
+    nt = po("classbalancing", reference = reference)$train(list(task))[[1L]]
+    expect_identical(c(table(nt$truth())), c(setosa = 50L, versicolor = 50L, virginica = 0L))
+  }
+})
+
+test_that("PipeOpClassBalancing with a single observed class", {
+  task = tsk("iris")$filter(1:50)
+  op = po("classbalancing", ratio = 2)
+
+  expected_class = c(all = 100L, major = 100L, minor = 100L, nonmajor = 50L, nonminor = 50L, upsample = 100L,
+    downsample = 50L)
+  expected_one = c(all = 2L, major = 2L, minor = 2L, nonmajor = 50L, nonminor = 50L, upsample = 50L, downsample = 2L)
+  for (reference in op$param_set$levels$reference) {
+    expected = if (reference == "one") expected_one else expected_class
+    for (adjust in op$param_set$levels$adjust) {
+      op$param_set$set_values(reference = reference, adjust = adjust)
+      nt = op$train(list(task))[[1L]]
+      expect_identical(c(table(nt$truth())), c(setosa = expected[[adjust]], versicolor = 0L, virginica = 0L),
+        info = paste(reference, adjust))
+    }
+  }
+
+  task = tsk("iris")$filter(integer(0))
+  for (adjust in op$param_set$levels$adjust) {
+    op$param_set$set_values(reference = "major", adjust = adjust)
+    expect_identical(op$train(list(task))[[1L]]$nrow, 0L)
+  }
+})
