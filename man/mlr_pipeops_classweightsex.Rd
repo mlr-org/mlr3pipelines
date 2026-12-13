@@ -54,9 +54,11 @@ Whether the created weights should be stored as a \code{weights_learner} column 
 Whether the created weights should be stored as a \code{weights_measure} column or not. Initialized to \code{FALSE}.
 \item \code{weight_method} :: \code{character(1)} \cr
 The method that is chosen to determine the weights of the samples. Methods encompass \code{"inverse_class_frequency"}, \code{"inverse_square_root_of_frequency"}, \code{"median_frequency_balancing"} and \code{"explicit"}.
-In case of \code{"explicit"}, the \code{mapping} hyperparameter must be use. Initialized to \code{"explicit"}.
+The non-\code{"explicit"} methods compute the class frequencies only from the classes present in the training data,
+so classes of the \code{Task} without observations, e.g. in resampling folds, do not affect the weights.
+In case of \code{"explicit"}, the \code{mapping} hyperparameter must be used. Initialized to \code{"explicit"}.
 \item \code{mapping} :: named \code{numeric} \cr
-A named numeric vector that specifies a finite weight for each target class in the task. This only has an effect if \code{weight_method} is \code{explicit}.
+A named numeric vector that specifies a finite weight for each target class present in the training data. This only has an effect if \code{weight_method} is \code{explicit}.
 }
 }
 
@@ -65,7 +67,8 @@ A named numeric vector that specifies a finite weight for each target class in t
 Adds a \code{.WEIGHTS} column to the \code{\link[mlr3:Task]{Task}}, which is removed from the feature role and mapped to the requested weight roles.
 There will be a naming conflict if this column already exists and is \emph{not} a weight column already. For potentially pre-existing weight columns, the weight
 column role gets dropped, but they remain in the \code{\link[mlr3:DataBackend]{DataBackend}} of the \code{Task}. \cr
-When \code{weight_method = "explicit"}, the mapping must cover every class present in the training data and may not contain additional classes. \cr
+When \code{weight_method = "explicit"}, the mapping must cover every class present in the training data
+and may not contain labels that are not classes of the \code{Task}. \cr
 The \code{\link[mlr3:Learner]{Learner}} must support weights for this \code{PipeOp} to have an effect.
 }
 
