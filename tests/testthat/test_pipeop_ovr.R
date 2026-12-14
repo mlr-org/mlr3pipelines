@@ -37,6 +37,24 @@ test_that("PipeOpOVRSplit - train and predict", {
   })))
 })
 
+test_that("PipeOpOVRSplit - target level without rows", {
+  dat = data.table(target = factor(rep(c("a", "b", "c"), each = 10)), feature = factor(rep(c("x", "y", "z"), each = 10)))
+  tsk = TaskClassif$new("test", backend = dat, target = "target")$filter(1:20)
+  po = PipeOpOVRSplit$new()
+
+  tout = train_pipeop(po, list(tsk))
+  pout = predict_pipeop(po, list(tsk))
+  expect_equal(po$state$levels, c("a", "b", "c"))
+  for (out in list(tout[[1]], pout[[1]])) {
+    expect_named(out, c("a", "b", "c"))
+    expect_task(out$c)
+    expect_equal(map(out, function(task) task$class_names), list(a = c("a", "rest"), b = c("b", "rest"), c = c("c", "rest")))
+    expect_equal(out$c$positive, "c")
+    expect_true(all(out$c$truth() == "rest"))
+    expect_equal(out$c$levels("feature")$feature, c("x", "y", "z"))
+  }
+})
+
 context("PipeOpOVRUnite")
 
 test_that("PipeOpOVRUnite - basic properties", {
@@ -139,4 +157,22 @@ test_that("PipeOpOVRSplit and PipeOpOVRUnite - task size", {
   prd = gr$predict(tsk("iris")$filter(c(1:30, 51:80, 101:130)))[[1]]
   expect_prediction_classif(prd)
   expect_true(nrow(prd$data$prob) == 90)
+})
+
+test_that("PipeOpOVRSplit and PipeOpOVRUnite - target level without rows", {
+  skip_if_not_installed("rpart")
+  task = tsk("iris")
+  glrn = as_learner(ppl("ovr", lrn("classif.rpart")))
+
+  glrn$train(task, row_ids = 1:100)
+  prd = glrn$predict(task)
+  expect_prediction_classif(prd)
+  expect_equal(colnames(prd$prob), task$class_names)
+  expect_true(all(prd$prob[, "virginica"] == 0))
+
+  glrn$train(task)
+  prd = glrn$predict(task, row_ids = 1:100)
+  expect_prediction_classif(prd)
+  expect_equal(levels(prd$truth), task$class_names)
+  expect_equal(colnames(prd$prob), task$class_names)
 })

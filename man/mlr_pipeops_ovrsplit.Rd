@@ -61,6 +61,13 @@ during training.
 The original target levels stored in the \verb{$state} are also used during prediction when creating the new
 binary \link[mlr3:TaskClassif]{classification Tasks}.
 
+A binary \link[mlr3:TaskClassif]{classification Task} is created for every original target level,
+even if the level has no observations in the input \code{\link[mlr3:TaskClassif]{TaskClassif}},
+e.g. after subsampling or in a resampling fold.
+This binary \link[mlr3:TaskClassif]{classification Task} then only contains observations of the negative class,
+and it is up to the subsequent \code{\link[mlr3:Learner]{Learner}} how to handle this.
+Unused factor levels are not dropped.
+
 The names of the element of the output \code{\link{Multiplicity}} are given by the levels of the target.
 
 If a target level \code{"rest"} is present in the input \code{\link[mlr3:TaskClassif]{TaskClassif}}, the

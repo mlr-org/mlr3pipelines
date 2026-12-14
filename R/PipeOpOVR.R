@@ -48,6 +48,13 @@
 #' The original target levels stored in the `$state` are also used during prediction when creating the new
 #' binary [classification Tasks][mlr3::TaskClassif].
 #'
+#' A binary [classification Task][mlr3::TaskClassif] is created for every original target level,
+#' even if the level has no observations in the input [`TaskClassif`][mlr3::TaskClassif],
+#' e.g. after subsampling or in a resampling fold.
+#' This binary [classification Task][mlr3::TaskClassif] then only contains observations of the negative class,
+#' and it is up to the subsequent [`Learner`][mlr3::Learner] how to handle this.
+#' Unused factor levels are not dropped.
+#'
 #' The names of the element of the output [`Multiplicity`] are given by the levels of the target.
 #'
 #' If a target level `"rest"` is present in the input [`TaskClassif`][mlr3::TaskClassif], the
@@ -102,7 +109,7 @@ PipeOpOVRSplit = R6Class("PipeOpOVRSplit",
       sapply(levels, function(l) {
         truthcol = task$data(cols = task$target_names)
         truthcol[[1]] = factor(ifelse(truthcol[[1]] == l, l, rest), levels = c(l, rest))
-        convert_task(task$clone(deep = TRUE)$cbind(truthcol))
+        convert_task(task$clone(deep = TRUE)$cbind(truthcol), drop_levels = FALSE)
       }, simplify = FALSE)
     }
   )

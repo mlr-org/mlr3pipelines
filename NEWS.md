@@ -27,6 +27,7 @@
 * `GraphLearner$base_learner()` now only considers `PipeOp`s tagged `"learner"` as base learners, so `PipeOp`s that wrap a `Learner` for preprocessing, such as `PipeOpImputeLearner`, are never base learners (#1054).
 * `PipeOpImputeLearner` now has a `$learner_model` field, consistent with other `PipeOp`s wrapping a `Learner`. The `$learner_models` field is deprecated and will be removed in the future (#1054).
 * `PipeOpLearnerPICVPlus` and `PipeOpLearnerQuantiles` now return a `Multiplicity` of `Learner`s from `$learner_model` after training, instead of a plain `list`, so `GraphLearner$base_learner()` now gives an informative error for these `PipeOp`s instead of failing cryptically (#1054).
+* Fix: `PipeOpOVRSplit` and `ppl("ovr")` no longer fail during training or prediction when a target level has no observations, e.g. after subsampling or in a resampling fold. The binary `Task` for such a level is still created and only contains observations of the `"rest"` class, so `PipeOpOVRUnite` still predicts all classes. Unused levels of factor features are no longer dropped from the binary `Task`s either (#881).
 
 # mlr3pipelines 0.12.0
 
