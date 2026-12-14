@@ -30,8 +30,7 @@ List of hyperparameter settings, overwriting the hyperparameter settings that wo
 Input and output channels are inherited from \code{\link{PipeOpTaskPreproc}}.
 
 The output is the input \code{\link[mlr3:Task]{Task}} with the selected columns transformed according to the specified Splines Method.
-Each affected feature \verb{<name>} is replaced by the columns \verb{<name>.splines.1}, ..., \verb{<name>.splines.<k>},
-where \verb{<k>} is the number of basis functions, even if \verb{<k>} is 1.
+Each affected feature \verb{<name>} is replaced by columns \verb{<name>.splines.<i>}, one per basis function.
 }
 
 \section{State}{
@@ -77,12 +76,9 @@ Default is \code{NULL}. Depending on \code{type}, see either \code{\link[splines
 \section{Internals}{
 
 Creates a spline basis using either \code{\link[splines:bs]{splines::bs}} or \code{\link[splines:ns]{splines::ns}} depending on the hyperparameter \code{type}.
-After training, the \code{Boundary.knots} and the interior \code{knots},
-either provided by the user or calculated during training, are stored in the \code{PipeOp}'s \verb{$state}.
-During prediction, these knots are used to evaluate the same spline basis on the new data,
+The \code{Boundary.knots} and the interior \code{knots}, stored in the \verb{$state}, are reused during prediction,
 as \code{\link[splines:predict.bs]{predict()}} does for \code{\link[splines:bs]{splines::bs()}} and \code{\link[splines:ns]{splines::ns()}}.
-Training fails for features with fewer than two distinct non-missing values for which no \code{Boundary.knots} are given,
-since their range does not define a spline basis.
+Training fails for features with fewer than two distinct non-missing values unless their \code{Boundary.knots} are given.
 }
 
 \section{Fields}{

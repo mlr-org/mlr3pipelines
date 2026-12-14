@@ -23,8 +23,7 @@
 #' Input and output channels are inherited from [`PipeOpTaskPreproc`].
 #'
 #' The output is the input [`Task`][mlr3::Task] with the selected columns transformed according to the specified Splines Method.
-#' Each affected feature `<name>` is replaced by the columns `<name>.splines.1`, ..., `<name>.splines.<k>`,
-#' where `<k>` is the number of basis functions, even if `<k>` is 1.
+#' Each affected feature `<name>` is replaced by columns `<name>.splines.<i>`, one per basis function.
 #'
 #' @section State:
 #' The `$state` is a named `list` with the `$state` elements inherited from [`PipeOpTaskPreproc`], as well as:
@@ -60,12 +59,9 @@
 #'
 #' @section Internals:
 #' Creates a spline basis using either [`splines::bs`] or [`splines::ns`] depending on the hyperparameter `type`.
-#' After training, the `Boundary.knots` and the interior `knots`,
-#' either provided by the user or calculated during training, are stored in the `PipeOp`'s `$state`.
-#' During prediction, these knots are used to evaluate the same spline basis on the new data,
+#' The `Boundary.knots` and the interior `knots`, stored in the `$state`, are reused during prediction,
 #' as [`predict()`][splines::predict.bs] does for [`splines::bs()`] and [`splines::ns()`].
-#' Training fails for features with fewer than two distinct non-missing values for which no `Boundary.knots` are given,
-#' since their range does not define a spline basis.
+#' Training fails for features with fewer than two distinct non-missing values unless their `Boundary.knots` are given.
 #'
 #' @section Fields:
 #' Only fields inherited from [`PipeOp`].
