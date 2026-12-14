@@ -54,7 +54,7 @@ Whether the created weights should be stored as a \code{weights_learner} column 
 Whether the created weights should be stored as a \code{weights_measure} column or not. Initialized to \code{FALSE}.
 \item \code{weight_method} :: \code{character(1)} \cr
 The method that is chosen to determine the weights of the samples. Methods encompass \code{"inverse_class_frequency"}, \code{"inverse_square_root_of_frequency"}, \code{"median_frequency_balancing"} and \code{"explicit"}.
-The non-\code{"explicit"} methods compute the class frequencies only from the classes present in the training data,
+All methods compute the class frequencies only from the classes present in the training data,
 so classes of the \code{Task} without observations, e.g. in resampling folds, do not affect the weights.
 In case of \code{"explicit"}, the \code{mapping} hyperparameter must be used. Initialized to \code{"explicit"}.
 \item \code{mapping} :: named \code{numeric} \cr

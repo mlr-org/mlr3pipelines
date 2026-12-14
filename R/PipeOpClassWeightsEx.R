@@ -42,7 +42,7 @@
 #'   Whether the created weights should be stored as a `weights_measure` column or not. Initialized to `FALSE`.
 #' * `weight_method` :: `character(1)` \cr
 #'   The method that is chosen to determine the weights of the samples. Methods encompass `"inverse_class_frequency"`, `"inverse_square_root_of_frequency"`, `"median_frequency_balancing"` and `"explicit"`.
-#'   The non-`"explicit"` methods compute the class frequencies only from the classes present in the training data,
+#'   All methods compute the class frequencies only from the classes present in the training data,
 #'   so classes of the `Task` without observations, e.g. in resampling folds, do not affect the weights.   
 #'   In case of `"explicit"`, the `mapping` hyperparameter must be used. Initialized to `"explicit"`.
 #' * `mapping` :: named `numeric` \cr
