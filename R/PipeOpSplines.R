@@ -25,7 +25,6 @@
 #' The output is the input [`Task`][mlr3::Task] with the selected columns transformed according to the specified Splines Method.
 #' Each affected feature `<name>` is replaced by the columns `<name>.splines.1`, ..., `<name>.splines.<k>`,
 #' where `<k>` is the number of basis functions, even if `<k>` is 1.
-#' These names are made syntactically valid with [make.names()], so a feature `my feature` gives `my.feature.splines.1`.
 #'
 #' @section State:
 #' The `$state` is a named `list` with the `$state` elements inherited from [`PipeOpTaskPreproc`], as well as:
@@ -112,7 +111,7 @@ PipeOpSplines = R6Class("PipeOpSplines",
   ),
   private = list(
     .train_dt = function(dt, levels, target) {
-      result = list()
+      out = data.table()
       bk = list()
       kn = list()
       pv = self$param_set$get_values(tags = "splines")
@@ -130,27 +129,23 @@ PipeOpSplines = R6Class("PipeOpSplines",
         args$type = NULL
         args$knots = pv$knots[[i]]
         args$Boundary.knots = pv$Boundary.knots[[i]]
-        if (pv$type == "polynomial") {
-          result[[i]] = invoke(splines::bs, .args = args, x = dt[[i]], warn.outside = FALSE)
+        basis = if (pv$type == "polynomial") {
+          invoke(splines::bs, .args = args, x = dt[[i]], warn.outside = FALSE)
         } else {
-          result[[i]] = invoke(splines::ns, .args = args, x = dt[[i]])
+          invoke(splines::ns, .args = args, x = dt[[i]])
         }
-        colnames(result[[i]]) = paste0(i, ".splines.", seq_len(ncol(result[[i]])))
-        bk[[i]] = attributes(result[[i]])$Boundary.knots
-        kn[[i]] = attributes(result[[i]])$knots
+        set(out, j = paste0(i, ".splines.", seq_len(ncol(basis))), value = as.data.table(basis))
+        bk[[i]] = attr(basis, "Boundary.knots")
+        kn[[i]] = attr(basis, "knots")
       }
       self$state$Boundary.knots = bk
       self$state$knots = kn
-      # Unnamed, so that as.data.table.list() keeps the matrix column names.
-      # For a named list where every matrix had one column, it would only use
-      # the list names instead of the column names prefixed with the list names.
-      # cbind to avoid make.names in as.data.table.list().
-      as.data.table(do.call(cbind, unname(result)))
+      out
     },
     .predict_dt = function(dt, levels) {
       pv = self$param_set$get_values(tags = "predict")
 
-      result = list()
+      out = data.table()
       for (i in colnames(dt)) {
         args = pv
         args$type = NULL
@@ -158,15 +153,14 @@ PipeOpSplines = R6Class("PipeOpSplines",
         # States from before #1067 that did not store `knots` fall back to `pv$knots`.
         args$knots = self$state$knots[[i]] %??% pv$knots[[i]]
         args$Boundary.knots = self$state$Boundary.knots[[i]]
-        if (pv$type == "polynomial") {
-          result[[i]] = invoke(splines::bs, .args = args, x = dt[[i]], warn.outside = FALSE)
+        basis = if (pv$type == "polynomial") {
+          invoke(splines::bs, .args = args, x = dt[[i]], warn.outside = FALSE)
         } else {
-          result[[i]] = invoke(splines::ns, .args = args, x = dt[[i]])
+          invoke(splines::ns, .args = args, x = dt[[i]])
         }
-        colnames(result[[i]]) = paste0(i, ".splines.", seq_len(ncol(result[[i]])))
+        set(out, j = paste0(i, ".splines.", seq_len(ncol(basis))), value = as.data.table(basis))
       }
-      # See above
-      as.data.table(do.call(cbind, unname(result)))
+      out
     }
   )
 )

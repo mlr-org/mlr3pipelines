@@ -32,7 +32,6 @@ Input and output channels are inherited from \code{\link{PipeOpTaskPreproc}}.
 The output is the input \code{\link[mlr3:Task]{Task}} with the selected columns transformed according to the specified Splines Method.
 Each affected feature \verb{<name>} is replaced by the columns \verb{<name>.splines.1}, ..., \verb{<name>.splines.<k>},
 where \verb{<k>} is the number of basis functions, even if \verb{<k>} is 1.
-These names are made syntactically valid with \code{\link[=make.names]{make.names()}}, so a feature \verb{my feature} gives \code{my.feature.splines.1}.
 }
 
 \section{State}{

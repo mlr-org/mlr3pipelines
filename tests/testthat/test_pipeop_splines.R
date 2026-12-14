@@ -66,13 +66,13 @@ test_that("output columns are always named <feature>.splines.<i>", {
   expect_equal(op$predict(list(task))[[1L]]$feature_names, expected)
 })
 
-test_that("output column names of non-syntactic features are made syntactically valid", {
+test_that("output column names keep non-syntactic feature names", {
   skip_if_not_installed("splines")
   # mlr3 versions before 0.23.0 do not allow non-syntactic column names
   skip_if(packageVersion("mlr3") < "0.23.0")
   task = as_task_regr(data.table(y = 1:10, `my feature` = 1:10, `a-b` = 10:1), target = "y")
   op = po("splines", knots = list(`a-b` = 5))
-  expected = c("a.b.splines.1", "a.b.splines.2", "my.feature.splines.1")
+  expected = c("a-b.splines.1", "a-b.splines.2", "my feature.splines.1")
   expect_equal(op$train(list(task))[[1L]]$feature_names, expected)
   expect_equal(op$predict(list(task))[[1L]]$feature_names, expected)
 })
