@@ -13,6 +13,7 @@
 * feat: `PipeOpEncodePLTree` now also accepts the names of `Task` classes derived from `TaskRegr` / `TaskClassif` that are registered by extension packages (e.g. `"TaskRegrST"`) as `task_type` (#913).
 * Fix: `PipeOpSplines` now evaluates the spline basis during prediction with the interior knots computed during training, instead of recomputing them from the prediction data. This changes predictions when `df` is set but `knots` is not.
 * Fix: `PipeOpSplines` now gives an informative error during training for features with fewer than two distinct non-missing values for which no `Boundary.knots` are given, instead of failing with an obscure error (`type = "natural"`) or producing `NaN` values during prediction (`type = "polynomial"`).
+* Fix: `PipeOpSplines` now always names its output columns `<feature>.splines.<i>`. Previously, the columns kept the plain feature names if every affected feature's basis had only one column.
 * Fix: `PipeOpSubsample` with `stratify = TRUE` now gives a single, informative error message for `Task`s that do not inherit from `TaskClassif` (#913).
 * Fix: `PipeOpTuneThreshold` input channels now have type `TaskClassif`, so other `Task`s are rejected by the type check instead of failing while constructing the `PredictionClassif` (#913).
 * Fix: `PipeOpVtreat` now works with `Task`s inheriting from `TaskRegr` / `TaskClassif` that have a different task type (e.g. `TaskRegrST` / `TaskClassifST` from `mlr3spatiotempcv`) (#913).

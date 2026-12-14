@@ -23,6 +23,9 @@
 #' Input and output channels are inherited from [`PipeOpTaskPreproc`].
 #'
 #' The output is the input [`Task`][mlr3::Task] with the selected columns transformed according to the specified Splines Method.
+#' Each affected feature `<name>` is replaced by the columns `<name>.splines.1`, ..., `<name>.splines.<k>`,
+#' where `<k>` is the number of basis functions, even if `<k>` is 1.
+#' These names are made syntactically valid with [make.names()], so a feature `my feature` gives `my.feature.splines.1`.
 #'
 #' @section State:
 #' The `$state` is a named `list` with the `$state` elements inherited from [`PipeOpTaskPreproc`], as well as:
@@ -132,13 +135,17 @@ PipeOpSplines = R6Class("PipeOpSplines",
         } else {
           result[[i]] = invoke(splines::ns, .args = args, x = dt[[i]])
         }
-        colnames(result[[i]]) = paste0("splines.", seq_len(ncol(result[[i]])))
+        colnames(result[[i]]) = paste0(i, ".splines.", seq_len(ncol(result[[i]])))
         bk[[i]] = attributes(result[[i]])$Boundary.knots
         kn[[i]] = attributes(result[[i]])$knots
       }
       self$state$Boundary.knots = bk
       self$state$knots = kn
-      result
+      # Unnamed, so that as.data.table.list() keeps the matrix column names.
+      # For a named list where every matrix had one column, it would only use
+      # the list names instead of the column names prefixed with the list names.
+      # cbind to avoid make.names in as.data.table.list().
+      as.data.table(do.call(cbind, unname(result)))
     },
     .predict_dt = function(dt, levels) {
       pv = self$param_set$get_values(tags = "predict")
@@ -156,9 +163,10 @@ PipeOpSplines = R6Class("PipeOpSplines",
         } else {
           result[[i]] = invoke(splines::ns, .args = args, x = dt[[i]])
         }
-        colnames(result[[i]]) = paste0("splines.", seq_len(ncol(result[[i]])))
+        colnames(result[[i]]) = paste0(i, ".splines.", seq_len(ncol(result[[i]])))
       }
-      result
+      # See above
+      as.data.table(do.call(cbind, unname(result)))
     }
   )
 )

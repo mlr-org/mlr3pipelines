@@ -52,6 +52,31 @@ test_that("prediction equals predict() of splines::ns() and splines::bs()", {
   }
 })
 
+test_that("output columns are always named <feature>.splines.<i>", {
+  skip_if_not_installed("splines")
+  task = tsk("iris")$select(c("Petal.Length", "Sepal.Width"))
+  op = po("splines")
+  expected = c("Petal.Length.splines.1", "Sepal.Width.splines.1")
+  expect_equal(op$train(list(task))[[1L]]$feature_names, expected)
+  expect_equal(op$predict(list(task))[[1L]]$feature_names, expected)
+
+  op = po("splines", knots = list(Petal.Length = c(3, 5)))
+  expected = c(paste0("Petal.Length.splines.", 1:3), "Sepal.Width.splines.1")
+  expect_equal(op$train(list(task))[[1L]]$feature_names, expected)
+  expect_equal(op$predict(list(task))[[1L]]$feature_names, expected)
+})
+
+test_that("output column names of non-syntactic features are made syntactically valid", {
+  skip_if_not_installed("splines")
+  # mlr3 versions before 0.23.0 do not allow non-syntactic column names
+  skip_if(packageVersion("mlr3") < "0.23.0")
+  task = as_task_regr(data.table(y = 1:10, `my feature` = 1:10, `a-b` = 10:1), target = "y")
+  op = po("splines", knots = list(`a-b` = 5))
+  expected = c("a.b.splines.1", "a.b.splines.2", "my.feature.splines.1")
+  expect_equal(op$train(list(task))[[1L]]$feature_names, expected)
+  expect_equal(op$predict(list(task))[[1L]]$feature_names, expected)
+})
+
 test_that("constant features give an error unless Boundary.knots are given", {
   skip_if_not_installed("splines")
   task = as_task_regr(data.table(y = 1:10, x = c(NA, rep(3, 9)), z = 1:10), target = "y")
