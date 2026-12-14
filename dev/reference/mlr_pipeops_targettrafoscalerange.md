@@ -188,8 +188,8 @@ po$predict(list(task))
 #>     assert_list(inputs, len = 1L, types = "Prediction")
 #>     list(private$.invert(inputs[[1L]], predict_phase_state))
 #> }
-#> <bytecode: 0x5e6235b216b0>
-#> <environment: 0x5e62381b9aa0>
+#> <bytecode: 0x603f0916b108>
+#> <environment: 0x603f0603a6a8>
 #> 
 #> $output
 #> 
@@ -257,7 +257,7 @@ ttscalerange$state$regr.rpart
 #> 
 #> $train_time
 #> elapsed 
-#>   0.007 
+#>   0.008 
 #> 
 #> $task_hash
 #> [1] "88d153e8827d7aff"

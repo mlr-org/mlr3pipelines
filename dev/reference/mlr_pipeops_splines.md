@@ -1,7 +1,7 @@
 # Transforms Numeric Features into Spline Basis Expansions
 
-Replaces numeric features with columns representing spline basis
-expansions.
+Replaces `numeric` and `integer` features with columns representing
+spline basis expansions, features of other types are left unchanged.
 
 Depending on the type parameter, constructs polynomial B-splines
 [`splines::bs()`](https://rdrr.io/r/splines/bs.html) or natural cubic

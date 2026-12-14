@@ -48,6 +48,9 @@
   classes derived from `TaskRegr` / `TaskClassif` that are registered by
   extension packages (e.g. `"TaskRegrST"`) as `task_type`
   ([\#913](https://github.com/mlr-org/mlr3pipelines/issues/913)).
+- Fix: `PipeOpSplines` now only affects `numeric` and `integer`
+  features, instead of failing on `Task`s with other non-numerical
+  feature types.
 - Fix: `PipeOpSubsample` with `stratify = TRUE` now gives a single,
   informative error message for `Task`s that do not inherit from
   `TaskClassif`
