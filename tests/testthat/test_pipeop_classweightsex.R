@@ -116,7 +116,7 @@ test_that("PipeOpClassWeightsEx - explicit mapping must cover all classes", {
 
 test_that("PipeOpClassWeightsEx - classes without observations do not affect weights, #881", {
   task = tsk("iris")$filter(1:70)  # 50 setosa, 20 versicolor, no virginica
-  task_dropped = task$clone()$droplevels()
+  task_dropped = task$clone(deep = TRUE)$droplevels()
 
   for (method in c("inverse_class_frequency", "inverse_square_root_of_frequency", "median_frequency_balancing")) {
     op = po("classweightsex", weight_method = method)
