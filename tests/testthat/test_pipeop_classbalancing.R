@@ -73,7 +73,7 @@ test_that("PipeOpClassBalancing: rate and multiple classes", {
 test_that("PipeOpClassBalancing ignores classes without rows", {
   task = tsk("zoo")
   task$filter(task$row_ids[task$truth() != "fish"])
-  task_dropped = task$clone()$droplevels()
+  task_dropped = task$clone(deep = TRUE)$droplevels()
   op = po("classbalancing", ratio = 1.5)
 
   for (reference in op$param_set$levels$reference) {
