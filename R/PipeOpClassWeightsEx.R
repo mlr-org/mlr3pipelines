@@ -135,7 +135,7 @@ PipeOpClassWeightsEx = R6Class("PipeOpClassWeightsEx",
         stopf("Weight column '%s' is already in the Task", weightcolname)
       }
 
-      # 
+      # Ignores empty levels as they do not occur in truth
       class_frequency = prop.table(table(truth))
 
       weights_by_class = switch(pv$weight_method,
