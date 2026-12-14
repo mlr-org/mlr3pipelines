@@ -99,6 +99,7 @@ PipeOpADAS = R6Class("PipeOpADAS",
       if (!all(task$feature_types$type %in% c("numeric"))) {
         stop("ADAS does only accept numeric features. Use PipeOpSelect to select the appropriate features.")
       }
+      assert_min_two_classes(task$truth())
 
       # Calculate synthetic data
       dt = task$data(cols = cols)

@@ -9,7 +9,8 @@ test_that("PipeOpVtreat - basic properties", {
   expect_datapreproc_pipeop_class(PipeOpVtreat, task = task_regr, deterministic_train = FALSE, deterministic_predict = FALSE)
 
   task_classiftc = mlr_tasks$get("diabetes")
-  expect_datapreproc_pipeop_class(PipeOpVtreat, task = task_classiftc, deterministic_train = FALSE, deterministic_predict = FALSE)
+  expect_datapreproc_pipeop_class(PipeOpVtreat, task = task_classiftc, deterministic_train = FALSE,
+    deterministic_predict = FALSE, binary_empty_level_error = TRUE)
 
   task_classifmc = mlr_tasks$get("iris")
   expect_datapreproc_pipeop_class(PipeOpVtreat, task = task_classifmc, deterministic_train = FALSE, deterministic_predict = FALSE)
@@ -221,6 +222,14 @@ test_that("PipeOpVtreat - Edge Cases", {
   task$col_roles[[if ("weights_learner" %in% names(task)) "weights_learner" else "weight"]] = character()
   train_out2 = po$train(list(task))[[1L]]
   predict_out2 = po$predict(list(task))[[1L]]
+})
+
+test_that("PipeOpVtreat - informative error if only one class is observed", {
+  skip_if_not_installed("vtreat")
+
+  task = tsk("diabetes")
+  task$filter(task$row_ids[task$truth() == "pos"])
+  expect_error(po("vtreat")$train(list(task)), "at least two target classes, but only class 'pos' is observed")
 })
 
 test_that("PipeOpVtreat - deep clone of Multiplicity state", {

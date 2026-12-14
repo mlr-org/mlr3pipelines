@@ -5,7 +5,8 @@ test_that("PipeOpBLSmote - basic properties", {
 
   task = mlr_tasks$get("spam")
 
-  expect_datapreproc_pipeop_class(PipeOpBLSmote, task = task, predict_like_train = FALSE, deterministic_train = FALSE)
+  expect_datapreproc_pipeop_class(PipeOpBLSmote, task = task, predict_like_train = FALSE, deterministic_train = FALSE,
+    binary_empty_level_error = TRUE)
 })
 
 test_that("PipeOpBLSmote - train works as intended", {
@@ -70,6 +71,14 @@ test_that("PipeOpBLSmote - train works as intended", {
 
 })
 
+
+test_that("PipeOpBLSmote - informative error if only one class is observed", {
+  skip_if_not_installed("smotefamily")
+
+  task = tsk("spam")
+  task$filter(task$row_ids[task$truth() == "spam"])
+  expect_error(po("blsmote")$train(list(task)), "at least two target classes, but only class 'spam' is observed")
+})
 
 test_that("PipeOpBLSmote - handling of feature named 'class'", {
   skip_if_not_installed("smotefamily")

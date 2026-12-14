@@ -98,6 +98,7 @@ PipeOpSmote = R6Class("PipeOpSmote",
       if (!all(task$feature_types$type %in% c("numeric"))) {
         stop("Smote does only accept numeric features. Use PipeOpSelect to select the appropriate features.")
       }
+      assert_min_two_classes(task$truth())
 
       # Calculate synthetic data
       dt = task$data(cols = cols)
