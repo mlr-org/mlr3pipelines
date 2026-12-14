@@ -27,6 +27,7 @@
 * `GraphLearner$base_learner()` now only considers `PipeOp`s tagged `"learner"` as base learners, so `PipeOp`s that wrap a `Learner` for preprocessing, such as `PipeOpImputeLearner`, are never base learners (#1054).
 * `PipeOpImputeLearner` now has a `$learner_model` field, consistent with other `PipeOp`s wrapping a `Learner`. The `$learner_models` field is deprecated and will be removed in the future (#1054).
 * `PipeOpLearnerPICVPlus` and `PipeOpLearnerQuantiles` now return a `Multiplicity` of `Learner`s from `$learner_model` after training, instead of a plain `list`, so `GraphLearner$base_learner()` now gives an informative error for these `PipeOp`s instead of failing cryptically (#1054).
+* Fix: `PipeOpClassBalancing` now ignores target classes without rows (empty factor levels, as they occur in subsampled `Task`s and resampling folds), so the class sizes are the same as for the `Task` after `$droplevels()`, while the empty levels are kept in the output `Task`. Previously, empty classes counted as classes of size 0, so that e.g. `reference = "minor"` removed all rows. If only one class has rows, `reference = "nonmajor"` and `reference = "nonminor"` use its size (#881).
 
 # mlr3pipelines 0.12.0
 

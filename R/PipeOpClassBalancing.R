@@ -65,7 +65,13 @@
 #' each class that is not the class with the fewest samples), `PipeOpClassBalancing` either throws out
 #' samples (downsampling), or adds additional rows that are equal to randomly chosen samples (upsampling),
 #' until the number of samples for these classes equals the "target class count".
-#' No upsampling is performed for classes that were not observed during training (i.e. empty factor levels in the target column).
+#'
+#' Classes without rows in the training data (i.e. empty factor levels of the target column) are ignored:
+#' they count neither towards the "target class count" nor towards the classes referenced by `adjust`,
+#' and they remain empty levels of the target column of the resulting [`Task`][mlr3::Task].
+#' If only one class has rows, then it is both the "major" and the "minor" class,
+#' so `reference` values `"nonmajor"` and `"nonminor"` use its instance count,
+#' and `adjust` values `"nonmajor"` and `"nonminor"` do not up- or downsample any class.
 #'
 #' Uses `task$filter()` to remove rows. When identical rows are added during upsampling, then the `task$row_roles$use` can *not* be used
 #' to duplicate rows because of \[inaudible\]; instead the `task$rbind()` function is used, and
@@ -123,12 +129,16 @@ PipeOpClassBalancing = R6Class("PipeOpClassBalancing",
       self$state = list()
       truth = task$truth()
       tbl = sort(table(truth), decreasing = TRUE)
+      # classes without rows (empty factor levels) are ignored
+      tbl = tbl[tbl > 0]
+      if (!length(tbl)) return(task)
       reference = switch(self$param_set$values$reference,
         all = mean(tbl),
         major = tbl[1],
         minor = tbl[length(tbl)],
-        nonmajor = mean(tbl[-1]),
-        nonminor = mean(tbl[-length(tbl)]),
+        # a single observed class is both the major and the minor class, so it is its own reference
+        nonmajor = if (length(tbl) > 1L) mean(tbl[-1]) else tbl[1],
+        nonminor = if (length(tbl) > 1L) mean(tbl[-length(tbl)]) else tbl[1],
         one = 1)
       target_size = round(self$param_set$values$ratio * reference)
 
@@ -150,8 +160,6 @@ PipeOpClassBalancing = R6Class("PipeOpClassBalancing",
           keep_lgl = seq_len(tbl[adjusting]) <= target_size
           keep_all[truth == adjusting] = shuffle(keep_lgl)
         } else {
-          # no upsampling for unobserved levels
-          if (!length(orig_ids[truth == adjusting])) next
           # upsampling
           add_ids = c(add_ids, rep_len(shuffle(orig_ids[truth == adjusting]), target_size - tbl[adjusting]))
         }
