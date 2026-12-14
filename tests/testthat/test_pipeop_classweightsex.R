@@ -85,12 +85,12 @@ test_that("PipeOpClassWeightsEx - methods", {
   expect_equal(computed_weights[["weight"]], as.numeric(unclass(manual_weights)))
 
   # Method: explicit weighting
-  mapping = c(Adelie = 0.4, Gentoo = 0.3, Chinstrap = 0.3)
+  mapping = c(Adelie = 0.4, Gentoo = 0.5, Chinstrap = 0.1)  # not in the order of the target levels
   pomfb = po("classweightsex", weight_method = "explicit", mapping = mapping)
   nt = pomfb$train(list(task))[[1L]]
   expect_equal(nt$data(), task$data())
 
-  manual_weights = mapping[task$truth()]
+  manual_weights = mapping[as.character(task$truth())]
 
   if ("weights_learner" %in% names(nt$col_roles)) {
     computed_weights = nt$weights_learner
@@ -112,6 +112,26 @@ test_that("PipeOpClassWeightsEx - explicit mapping must cover all classes", {
     "missing.*class",
     fixed = FALSE
   )
+})
+
+test_that("PipeOpClassWeightsEx - classes without observations do not affect weights, #881", {
+  task = tsk("iris")$filter(1:70)  # 50 setosa, 20 versicolor, no virginica
+  task_dropped = task$clone(deep = TRUE)$droplevels()
+
+  for (method in c("inverse_class_frequency", "inverse_square_root_of_frequency", "median_frequency_balancing")) {
+    op = po("classweightsex", weight_method = method)
+    nt = op$train(list(task$clone()))[[1L]]
+    expect_equal(nt$class_names, c("setosa", "versicolor", "virginica"))
+    expect_equal(nt$data(cols = ".WEIGHTS"), op$train(list(task_dropped$clone()))[[1L]]$data(cols = ".WEIGHTS"))
+  }
+  expect_equal(unique(nt$data(cols = ".WEIGHTS")[[1L]]), c(0.7, 1.75))
+
+  # explicit mapping needs no weight for classes without observations, but may contain one
+  for (mapping in list(c(versicolor = 2, setosa = 1), c(versicolor = 2, setosa = 1, virginica = 3))) {
+    nt = po("classweightsex", mapping = mapping)$train(list(task$clone()))[[1L]]
+    expect_equal(nt$data(cols = ".WEIGHTS")[[1L]], rep(c(1, 2), c(50L, 20L)))
+  }
+  expect_error(po("classweightsex", mapping = c(setosa = 1))$train(list(task$clone())), "missing: versicolor")
 })
 
 test_that("PipeOpClassWeightsEx - weight roles assigned", {
