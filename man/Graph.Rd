@@ -62,6 +62,11 @@ Output channels of the \code{Graph}. For each channel lists the name, output typ
 \item \code{packages} :: \code{character}\cr
 Set of all required packages for the various methods in the \code{Graph}, a set union of all required packages of all contained
 \code{\link{PipeOp}} objects.
+\item \code{graph_class} :: \code{character}\cr
+Classes in the \verb{$graph_class} field that all possible base learners of the \code{Graph} have in common,
+which \code{\link[mlr3:as_learner]{as_learner()}} dispatches on, see \code{\link[=as_learner.Graph]{as_learner.Graph()}}.
+The base learners are defined as in \verb{$base_learner()} of \code{\link{GraphLearner}}.
+Read-only.
 \item \code{state} :: named \code{list}\cr
 Get / Set the \verb{$state} of each of the members of \code{\link{PipeOp}}.
 \item \code{param_set} :: \code{\link[paradox:ParamSet]{ParamSet}}\cr
