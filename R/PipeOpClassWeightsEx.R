@@ -116,12 +116,15 @@ PipeOpClassWeightsEx = R6Class("PipeOpClassWeightsEx",
 
       if (pv$weight_method == "explicit") {
         mapping_names = names(pv$mapping)
-        missing = setdiff(truth, mapping_names)
-        extra = setdiff(mapping_names, task$class_names)
 
+        # Error if mapping has no element for a class present in the task
+        missing = setdiff(truth, mapping_names)
         if (length(missing)) {
           stopf("Explicit class weights must cover every class present in the task; missing: %s", paste(missing, collapse = ", "))
         }
+
+        # Error if mapping has additional classes not declared in the task (incl. empty levels)
+        extra = setdiff(mapping_names, task$class_names)
         if (length(extra)) {
           stopf("Explicit class weights contain labels not present in the task: %s", paste(extra, collapse = ", "))
         }
@@ -132,6 +135,7 @@ PipeOpClassWeightsEx = R6Class("PipeOpClassWeightsEx",
         stopf("Weight column '%s' is already in the Task", weightcolname)
       }
 
+      # 
       class_frequency = prop.table(table(truth))
 
       weights_by_class = switch(pv$weight_method,
