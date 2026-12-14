@@ -210,7 +210,7 @@ PipeOpVtreat = R6Class("PipeOpVtreat",
         return(task)  # early exit
       }
       if (task_type == "classif") {
-        assert_two_observed_classes(task$truth())
+        assert_min_two_classes(task$truth())
       }
 
       if (length(self$param_set$values$imputation_map)) {

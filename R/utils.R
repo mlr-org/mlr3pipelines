@@ -117,7 +117,7 @@ assert_regr_or_classif_task = function(task) {
 
 # Oversampling and target encoding need observations of at least two classes of the target factor `truth`.
 # A class can lack observations while remaining a level, e.g. after subsampling, see #881.
-assert_two_observed_classes = function(truth) {
+assert_min_two_classes = function(truth) {
   observed = levels(droplevels(truth))
   if (length(observed) < 2L) {
     found = if (length(observed)) sprintf("only class '%s' is observed", observed) else "no class is observed"

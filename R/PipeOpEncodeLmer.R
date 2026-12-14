@@ -119,7 +119,7 @@ PipeOpEncodeLmer = R6Class("PipeOpEncodeLmer",
       # different funs depending on task.type / multi/binaryclass
 
       if (task_type == "classif" && ncol(dt)) {
-        assert_two_observed_classes(target)
+        assert_min_two_classes(target)
       }
       state$target_levels = if (task_type == "classif") levels(droplevels(target)) else NULL
 
