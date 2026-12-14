@@ -25,10 +25,16 @@
 #' Input and output channels are inherited from [`PipeOpTaskPreproc`].
 #'
 #' The output is the input [`Task`][mlr3::Task] with the selected columns transformed according to the specified Splines Method.
+#' Each affected feature `<name>` is replaced by columns `<name>.splines.<i>`, one per basis function.
 #'
 #' @section State:
-#' The `$state` is a named `list` with the `$state` elements inherited from [`PipeOpTaskPreproc`].
-#' After training the `Boundary.knots` will be given to the `$state`.
+#' The `$state` is a named `list` with the `$state` elements inherited from [`PipeOpTaskPreproc`], as well as:
+#' * `Boundary.knots` :: named `list`\cr
+#'   Boundary knots of each affected feature, either given by the `Boundary.knots` hyperparameter
+#'   or computed from the training data.
+#' * `knots` :: named `list`\cr
+#'   Interior knots of each affected feature, either given by the `knots` hyperparameter,
+#'   computed from the training data according to `df`, or empty.
 #'
 #' @section Parameters:
 #' The parameters are the parameters inherited from [`PipeOpTaskPreproc`], as well as:
@@ -55,8 +61,9 @@
 #'
 #' @section Internals:
 #' Creates a spline basis using either [`splines::bs`] or [`splines::ns`] depending on the hyperparameter `type`.
-#' After training, the `Boundary.knots` that were either provided by the user or calculated during training are
-#' stored in the `PipeOp`'s `$state`.
+#' The `Boundary.knots` and the interior `knots`, stored in the `$state`, are reused during prediction,
+#' as [`predict()`][splines::predict.bs] does for [`splines::bs()`] and [`splines::ns()`].
+#' Training fails for features with fewer than two distinct non-missing values unless their `Boundary.knots` are given.
 #'
 #' @section Fields:
 #' Only fields inherited from [`PipeOp`].
@@ -103,43 +110,56 @@ PipeOpSplines = R6Class("PipeOpSplines",
   ),
   private = list(
     .train_dt = function(dt, levels, target) {
-      result = list()
+      out = data.table()
       bk = list()
+      kn = list()
       pv = self$param_set$get_values(tags = "splines")
+
+      constant = names(dt)[map_lgl(dt, function(x) uniqueN(x, na.rm = TRUE) < 2L)]
+      constant = setdiff(constant, names(pv$Boundary.knots))
+      if (length(constant)) {
+        # nolint next
+        stopf("Cannot compute 'Boundary.knots' of features with fewer than two distinct non-missing values: %s. Exclude them using 'affect_columns' or set their 'Boundary.knots'.",
+          str_collapse(constant, quote = "'"))
+      }
 
       for (i in colnames(dt)) {
         args = pv
         args$type = NULL
         args$knots = pv$knots[[i]]
         args$Boundary.knots = pv$Boundary.knots[[i]]
-        if (pv$type == "polynomial") {
-          result[[i]] = invoke(splines::bs, .args = args, x = dt[[i]], warn.outside = FALSE)
+        basis = if (pv$type == "polynomial") {
+          invoke(splines::bs, .args = args, x = dt[[i]], warn.outside = FALSE)
         } else {
-          result[[i]] = invoke(splines::ns, .args = args, x = dt[[i]])
+          invoke(splines::ns, .args = args, x = dt[[i]])
         }
-        colnames(result[[i]]) = paste0("splines.", seq_len(ncol(result[[i]])))
-        bk[[i]] = attributes(result[[i]])$Boundary.knots
+        set(out, j = paste0(i, ".splines.", seq_len(ncol(basis))), value = as.data.table(basis))
+        bk[[i]] = attr(basis, "Boundary.knots")
+        kn[[i]] = attr(basis, "knots")
       }
       self$state$Boundary.knots = bk
-      result
+      self$state$knots = kn
+      out
     },
     .predict_dt = function(dt, levels) {
       pv = self$param_set$get_values(tags = "predict")
 
-      result = list()
+      out = data.table()
       for (i in colnames(dt)) {
         args = pv
         args$type = NULL
-        args$knots = pv$knots[[i]]
+        # `df` is ignored when `knots` is given.
+        # States from before #1067 that did not store `knots` fall back to `pv$knots`.
+        args$knots = self$state$knots[[i]] %??% pv$knots[[i]]
         args$Boundary.knots = self$state$Boundary.knots[[i]]
-        if (pv$type == "polynomial") {
-          result[[i]] = invoke(splines::bs, .args = args, x = dt[[i]], warn.outside = FALSE)
+        basis = if (pv$type == "polynomial") {
+          invoke(splines::bs, .args = args, x = dt[[i]], warn.outside = FALSE)
         } else {
-          result[[i]] = invoke(splines::ns, .args = args, x = dt[[i]])
+          invoke(splines::ns, .args = args, x = dt[[i]])
         }
-        colnames(result[[i]]) = paste0("splines.", seq_len(ncol(result[[i]])))
+        set(out, j = paste0(i, ".splines.", seq_len(ncol(basis))), value = as.data.table(basis))
       }
-      result
+      out
     }
   )
 )

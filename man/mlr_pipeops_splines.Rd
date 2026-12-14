@@ -32,12 +32,20 @@ List of hyperparameter settings, overwriting the hyperparameter settings that wo
 Input and output channels are inherited from \code{\link{PipeOpTaskPreproc}}.
 
 The output is the input \code{\link[mlr3:Task]{Task}} with the selected columns transformed according to the specified Splines Method.
+Each affected feature \verb{<name>} is replaced by columns \verb{<name>.splines.<i>}, one per basis function.
 }
 
 \section{State}{
 
-The \verb{$state} is a named \code{list} with the \verb{$state} elements inherited from \code{\link{PipeOpTaskPreproc}}.
-After training the \code{Boundary.knots} will be given to the \verb{$state}.
+The \verb{$state} is a named \code{list} with the \verb{$state} elements inherited from \code{\link{PipeOpTaskPreproc}}, as well as:
+\itemize{
+\item \code{Boundary.knots} :: named \code{list}\cr
+Boundary knots of each affected feature, either given by the \code{Boundary.knots} hyperparameter
+or computed from the training data.
+\item \code{knots} :: named \code{list}\cr
+Interior knots of each affected feature, either given by the \code{knots} hyperparameter,
+computed from the training data according to \code{df}, or empty.
+}
 }
 
 \section{Parameters}{
@@ -70,8 +78,9 @@ Default is \code{NULL}. Depending on \code{type}, see either \code{\link[splines
 \section{Internals}{
 
 Creates a spline basis using either \code{\link[splines:bs]{splines::bs}} or \code{\link[splines:ns]{splines::ns}} depending on the hyperparameter \code{type}.
-After training, the \code{Boundary.knots} that were either provided by the user or calculated during training are
-stored in the \code{PipeOp}'s \verb{$state}.
+The \code{Boundary.knots} and the interior \code{knots}, stored in the \verb{$state}, are reused during prediction,
+as \code{\link[splines:predict.bs]{predict()}} does for \code{\link[splines:bs]{splines::bs()}} and \code{\link[splines:ns]{splines::ns()}}.
+Training fails for features with fewer than two distinct non-missing values unless their \code{Boundary.knots} are given.
 }
 
 \section{Fields}{
